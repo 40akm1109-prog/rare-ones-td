@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Rare Ones TD 繁體中文戰術版</title>
+<style>
+:root{
+  --bg:#070b14;--panel:#0e1526;--panel2:#141e33;--panel3:#1a2742;--bd:#1e2c4a;--bd2:#2d4068;
+  --txt:#eef4ff;--mut:#8fa3c7;--gold:#fbbf24;--red:#f43f5e;--cyan:#38bdf8;--em:#10b981;--pur:#a855f7;--org:#f97316;
+  --r-common:#94a3b8;--r-rare:#38bdf8;--r-sr:#a855f7;--r-epic:#f97316;--r-leg:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;width:100%;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;overflow:hidden;user-select:none;}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--bd2);background:var(--panel2);color:var(--txt);border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;transition:transform .08s,background .15s,border-color .15s;}
+button:hover{background:var(--panel3);border-color:var(--cyan);}
+button:active{transform:scale(.96);}
+button:disabled{opacity:.45;cursor:not-allowed;}
+.btn-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#090d16;border-color:#fde68a;}
+.btn-gold:hover{background:linear-gradient(135deg,#f59e0b,#fcd34d);}
+.btn-cyan{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#04111f;border-color:#bae6fd;}
+.btn-em{background:linear-gradient(135deg,#059669,#10b981);color:#041a12;border-color:#6ee7b7;}
+.btn-red{background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff;border-color:#fda4af;}
+.btn-pur{background:linear-gradient(135deg,#7e22ce,#a855f7);color:#fff;border-color:#d8b4fe;}
+.btn-sm{padding:4px 9px;font-size:12px;border-radius:8px;}
+.btn-xs{padding:3px 7px;font-size:11px;border-radius:6px;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--bd2);background:var(--panel2);}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;width:100%;height:100%;}
+.screen.active{display:flex;}
+
+/* TITLE SCREEN */
+#screenTitle{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#13203d 0%,#070b14 72%);z-index:50;}
+#titleRadar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.title-card{position:relative;z-index:2;text-align:center;padding:34px 28px;border-radius:22px;background:rgba(14,21,38,.86);border:1px solid var(--bd2);box-shadow:0 24px 60px rgba(0,0,0,.65);max-width:460px;width:92%;}
+.title-logo{font-size:38px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#fbbf24,#38bdf8,#a855f7);-webkit-background-clip:text;color:transparent;margin:0;}
+.title-sub{color:var(--mut);font-size:13px;margin:8px 0 18px;letter-spacing:1px;}
+.title-start{width:100%;padding:15px 20px;font-size:18px;border-radius:14px;box-shadow:0 0 28px rgba(251,191,36,.35);margin:16px 0 12px;}
+.title-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+/* LOBBY SHELL */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap;z-index:35;flex-shrink:0;}
+.top-brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;color:var(--gold);}
+.cur-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.cur-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--bd);font-size:12px;font-weight:800;}
+.top-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+.lobby-shell{flex:1;display:flex;min-height:0;overflow:hidden;position:relative;}
+.left-rail{width:76px;background:var(--panel);border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;padding:10px 6px;z-index:30;flex-shrink:0;}
+.rail-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:11px 4px;border-radius:12px;background:var(--panel2);border:1px solid var(--bd);color:var(--mut);font-size:12px;font-weight:800;}
+.rail-btn.active{background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;border-color:var(--cyan);box-shadow:0 0 16px rgba(56,189,248,.28);}
+.rail-ico{font-size:18px;line-height:1;}
+
+.lobby-body{flex:1;min-width:0;min-height:0;overflow:auto;padding:10px;position:relative;}
+.tab-sec{display:none;height:100%;}
+.tab-sec.active{display:block;}
+
+.team-rail{width:86px;background:var(--panel);border-left:1px solid var(--bd);display:flex;flex-direction:column;gap:7px;padding:8px 6px;overflow-y:auto;z-index:25;flex-shrink:0;}
+.team-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:5px 3px;border-radius:12px;background:var(--panel2);border:1.5px dashed var(--bd2);font-size:11px;text-align:center;}
+.team-slot.filled{border-style:solid;background:var(--panel3);}
+.slot-num{position:absolute;top:3px;left:5px;font-size:10px;font-weight:900;color:var(--mut);}
+.slot-crown{position:absolute;top:2px;right:4px;font-size:12px;}
+
+/* UNIT TAB 3-COL */
+.unit-grid{display:grid;grid-template-columns:230px minmax(280px,1fr) minmax(300px,360px);gap:10px;min-height:100%;align-items:start;}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:10px;}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;font-weight:900;font-size:13px;color:#dbeafe;}
+.unit-list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 165px);overflow-y:auto;padding-right:2px;}
+.u-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:11px;background:var(--panel2);border:1px solid var(--bd);text-align:left;width:100%;}
+.u-row.sel{border-color:var(--gold);background:#1b2847;box-shadow:0 0 12px rgba(251,191,36,.18);}
+.u-row.locked{opacity:.55;}
+.u-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.u-meta{flex:1;min-width:0;}
+.u-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.u-sub{font-size:11px;color:var(--mut);display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.tag-impl{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.45);padding:0 4px;border-radius:4px;font-size:10px;font-weight:800;}
+
+.col2-stack{display:flex;flex-direction:column;gap:9px;}
+.ref-bar-row{display:flex;align-items:center;gap:6px;margin:5px 0;}
+.ref-lbl{width:34px;font-size:11px;font-weight:900;}
+.ref-track{flex:1;height:12px;background:#090f1d;border-radius:999px;overflow:hidden;border:1px solid var(--bd);}
+.ref-fill{height:100%;border-radius:999px;transition:width .2s;}
+.grade-pill{min-width:34px;text-align:center;font-size:11px;font-weight:900;padding:1px 5px;border-radius:6px;background:#0f172a;border:1px solid var(--bd2);}
+
+.e-row{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:8px;}
+.e-pill{padding:6px 2px;font-size:12px;border-radius:8px;text-align:center;background:var(--panel2);border:1px solid var(--bd);}
+.e-pill.unlocked{background:rgba(168,85,247,.22);border-color:var(--pur);color:#e9d5ff;}
+.e-pill.sel{box-shadow:0 0 0 2px var(--gold);}
+.e-desc{font-size:12px;color:#cbd5e1;background:var(--panel2);border:1px solid var(--bd);border-radius:9px;padding:7px 9px;min-height:46px;line-height:1.45;margin-bottom:7px;}
+
+.lvl-bar-wrap{height:18px;background:#090f1d;border-radius:999px;overflow:hidden;border:1px solid var(--bd2);position:relative;margin:6px 0;}
+.lvl-bar-fill{height:100%;background:linear-gradient(90deg,#ea580c,#f59e0b,#fde047);transition:width .2s;}
+.lvl-bar-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;}
+
+/* SHOWCASE COL 3 */
+.equip-top{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:9px;}
+.eq-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 3px;border-radius:10px;background:var(--panel2);border:1px solid var(--bd2);font-size:10px;min-height:52px;text-align:center;}
+.eq-slot.has{border-color:var(--gold);background:#1b2640;}
+.portrait-box{display:flex;flex-direction:column;align-items:center;padding:12px 10px;border-radius:14px;background:radial-gradient(circle at 50% 35%,#1b2c52,#0a1020);border:2px solid var(--bd2);margin-bottom:9px;position:relative;}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0;}
+.stat-box{position:relative;padding:9px 6px 7px;border-radius:11px;background:var(--panel2);border:1.5px solid var(--bd2);text-align:center;cursor:pointer;}
+.stat-box.s-atk{border-color:rgba(244,63,94,.7);}
+.stat-box.s-spa{border-color:rgba(56,189,248,.7);}
+.stat-box.s-rng{border-color:rgba(251,191,36,.7);}
+.stat-grade-float{position:absolute;top:-8px;right:6px;font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;background:#090f1d;border:1px solid var(--bd2);}
+.crit2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;}
+.crit-pill{background:linear-gradient(135deg,#451a03,#78350f);border:1px solid #b45309;border-radius:9px;padding:6px 9px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#fef3c7;}
+.ig-lv-row{display:flex;gap:4px;flex-wrap:wrap;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:6px;margin-bottom:8px;}
+.ig-lv-btn{padding:3px 7px;font-size:11px;border-radius:6px;background:var(--panel2);border:1px solid var(--bd);}
+.ig-lv-btn.active{background:var(--em);color:#041a12;border-color:#6ee7b7;}
+.drawer-box{background:var(--panel2);border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:12px;line-height:1.5;color:#cbd5e1;margin-top:6px;}
+
+/* GACHA / ITEMS / STAGES */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.subtab.active{background:var(--cyan);color:#04111f;border-color:#bae6fd;}
+.item-card{background:var(--panel2);border:1px solid var(--bd2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;}
+.stage-card{background:var(--panel2);border:1px solid var(--bd2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;}
+
+/* BATTLE SCREEN */
+#screenBattle{background:#09111f;}
+#battleHud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--bd);flex-wrap:wrap;flex-shrink:0;z-index:20;}
+.hud-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.hud-pill{padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--bd2);font-size:12px;font-weight:800;}
+.battle-main{flex:1;display:flex;min-height:0;position:relative;overflow:hidden;}
+.canvas-wrap{flex:1;position:relative;min-width:0;min-height:0;background:#d9e8cf;}
+#battleCanvas{display:block;width:100%;height:100%;touch-action:none;}
+#btlSkillBar{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:12;}
+#btlSkillBar button{pointer-events:auto;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+#battleCheatWrap{position:absolute;top:10px;left:10px;z-index:25;display:none;flex-direction:column;align-items:flex-start;gap:6px;max-width:300px;}
+#battleCheatWrap.show{display:flex;}
+.cheat-toggle{background:linear-gradient(135deg,#92400e,#d97706);color:#fffbeb;border:1.5px solid #fbbf24;box-shadow:0 4px 16px rgba(245,158,11,.35);font-size:12px;padding:6px 11px;border-radius:999px;}
+#battleCheatPanel{display:none;flex-direction:column;gap:7px;width:288px;padding:10px;border-radius:14px;background:rgba(10,16,32,.94);border:1.5px solid rgba(251,191,36,.7);box-shadow:0 14px 36px rgba(0,0,0,.65);backdrop-filter:blur(6px);}
+#battleCheatPanel.open{display:flex;}
+.cheat-tag{font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;background:rgba(16,185,129,.2);color:#34d399;border:1px solid rgba(16,185,129,.5);}
+.cheat-grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;}
+.cheat-inp-row{display:flex;gap:5px;align-items:center;}
+.cheat-inp-row input{flex:1;min-width:0;padding:5px 8px;font-size:12px;}
+.btl-inspector{width:295px;background:var(--panel);border-left:1px solid var(--bd);padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;flex-shrink:0;z-index:15;}
+.btl-dock{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--bd);overflow-x:auto;flex-shrink:0;z-index:20;}
+.dock-slot{min-width:96px;padding:6px 8px;border-radius:11px;background:var(--panel2);border:1.5px solid var(--bd2);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;}
+.dock-slot.sel{border-color:var(--gold);background:#1f2e52;box-shadow:0 0 12px rgba(251,191,36,.35);}
+
+/* MODAL & OVERLAYS */
+#modalBackdrop{display:none;position:fixed;inset:0;background:rgba(3,7,18,.78);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;padding:12px;}
+#modalBackdrop.open{display:flex;}
+.modal-box{background:var(--panel);border:1.5px solid var(--bd2);border-radius:16px;max-width:640px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.75);overflow:hidden;}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--panel2);border-bottom:1px solid var(--bd);}
+.modal-title{font-weight:900;font-size:15px;color:var(--gold);}
+.modal-close{min-width:36px;min-height:36px;border-radius:10px;font-size:16px;padding:0;display:flex;align-items:center;justify-content:center;}
+.modal-body{padding:13px 14px;overflow-y:auto;font-size:13px;line-height:1.5;}
+
+#endOverlay{display:none;position:fixed;inset:0;background:rgba(4,8,20,.88);backdrop-filter:blur(6px);z-index:1100;align-items:center;justify-content:center;padding:16px;}
+#endOverlay.open{display:flex;}
+.end-card{background:var(--panel);border:2px solid var(--bd2);border-radius:20px;padding:24px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.8);}
+
+#toastBox{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:92vw;}
+.toast-item{background:rgba(14,21,38,.96);border:1px solid var(--cyan);color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center;}
+
+.txt-gold{color:var(--gold);}.txt-red{color:var(--red);}.txt-cyan{color:var(--cyan);}.txt-em{color:var(--em);}.txt-pur{color:var(--pur);}.txt-mut{color:var(--mut);}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.between{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.mt6{margin-top:6px;}.mt10{margin-top:10px;}.w100{width:100%;}
+input.inp{background:#090f1d;border:1px solid var(--bd2);color:#fff;border-radius:9px;padding:8px 11px;font-size:14px;width:100%;}
+
+@media(max-width:900px){
+  .lobby-shell{flex-direction:column;}
+  .left-rail{width:100%;flex-direction:row;border-right:none;border-bottom:1px solid var(--bd);padding:6px;justify-content:space-around;}
+  .rail-btn{flex:1;flex-direction:row;padding:8px 6px;}
+  .team-rail{width:100%;flex-direction:row;border-left:none;border-top:1px solid var(--bd);padding:6px;overflow-x:auto;}
+  .team-slot{min-width:74px;min-height:60px;}
+  .unit-grid{grid-template-columns:1fr;}
+  .unit-list{max-height:220px;}
+  .battle-main{flex-direction:column;}
+  .btl-inspector{width:100%;max-height:36vh;border-left:none;border-top:1px solid var(--bd);}
+}
+</style>
+</head>
+<body>
+<div id="errBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;padding:10px 14px;font-weight:700;font-size:13px;"></div>
+<script>window.onerror=function(m,u,l){var b=document.getElementById('errBanner');if(b){b.style.display='block';b.textContent='⚠️ 腳本錯誤 (Line '+l+'): '+m;}};</script>
+
+<!-- TITLE SCREEN -->
+<section id="screenTitle" class="screen active">
+  <canvas id="titleRadar"></canvas>
+  <div class="title-card">
+    <div id="bootBadge" class="badge" style="margin-bottom:10px;">🔴 載入中...</div>
+    <h1 class="title-logo">RARE ONES TD</h1>
+    <div class="title-sub">繁體中文戰術塔防 · V1全角色實戰版</div>
+    <button type="button" class="btn-gold title-start" data-act="enter-lobby">▶ 開始遊戲</button>
+    <div class="title-row">
+      <button type="button" data-act="open-code">🔑 輸入代碼</button>
+      <button type="button" class="btn-red" data-act="confirm-reset">↺ 重置存檔</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOBBY SCREEN -->
+<section id="screenLobby" class="screen">
+  <header class="top-bar">
+    <div class="top-brand">
+      <span>🛡️ RARE ONES TD</span>
+      <span id="topStatusBadge" class="badge">🟢 系統就緒 | v9</span>
+    </div>
+    <div class="cur-row" id="curBar"></div>
+    <div class="top-acts">
+      <button type="button" class="btn-sm" data-act="open-code">🔑 代碼</button>
+      <button type="button" class="btn-sm" data-act="open-rates">📊 機率</button>
+      <button type="button" class="btn-sm btn-pur" id="btnTestMode" style="display:none;" data-act="open-test">🧪 TEST</button>
+      <button type="button" class="btn-sm btn-red" data-act="confirm-reset">↺ 重置</button>
+    </div>
+  </header>
+  <div class="lobby-shell">
+    <nav class="left-rail" id="leftRail">
+      <button type="button" class="rail-btn active" data-act="switch-tab" data-tab="Unit"><span class="rail-ico">⚔️</span><span>Unit</span></button>
+      <button type="button" class="rail-btn" data-act="switch-tab" data-tab="Gacha"><span class="rail-ico">🎰</span><span>抽</span></button>
+      <button type="button" class="rail-btn" data-act="switch-tab" data-tab="Items"><span class="rail-ico">🎒</span><span>道具</span></button>
+      <button type="button" class="rail-btn" data-act="switch-tab" data-tab="Stages"><span class="rail-ico">🗺️</span><span>關卡</span></button>
+    </nav>
+    <main class="lobby-body">
+      <section id="tabUnit" class="tab-sec active"></section>
+      <section id="tabGacha" class="tab-sec"></section>
+      <section id="tabItems" class="tab-sec"></section>
+      <section id="tabStages" class="tab-sec"></section>
+    </main>
+    <aside class="team-rail" id="teamRail"></aside>
+  </div>
+</section>
+
+<!-- BATTLE SCREEN -->
+<section id="screenBattle" class="screen">
+  <header id="battleHud">
+    <div class="hud-group">
+      <button type="button" class="btn-sm btn-red" id="hudBackBtn" data-act="btl-exit">◀ 返回大廳</button>
+      <span class="hud-pill" id="hudStageName">城市危機 1-1</span>
+      <span class="hud-pill txt-cyan">波數 <span id="hudWave">1/15</span></span>
+      <span class="hud-pill txt-gold">💰 $<span id="hudCash">200</span></span>
+      <span class="hud-pill txt-em">❤️ <span id="hudHp">100</span></span>
+      <span class="hud-pill txt-mut">⏱ <span id="hudTime">00:00</span></span>
+    </div>
+    <div class="hud-group">
+      <button type="button" class="btn-sm btn-cyan" id="hudSpeedBtn" data-act="btl-speed">1×</button>
+      <button type="button" class="btn-sm" id="hudPauseBtn" data-act="btl-pause">⏸ 暫停</button>
+      <button type="button" class="btn-sm btn-gold" id="hudNextWaveBtn" data-act="btl-skip">⏩ 下一波</button>
+    </div>
+  </header>
+  <div class="battle-main">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="battleCanvas"></canvas>
+      <div id="battleCheatWrap">
+        <button type="button" class="cheat-toggle" data-act="btl-cheat-toggle">🛠️ 測試外掛</button>
+        <div id="battleCheatPanel">
+          <div class="between">
+            <span style="font-weight:900;font-size:12px;color:var(--gold);">🛠️ 測試外掛面板</span>
+            <span class="cheat-tag">TEST MODE ONLY</span>
+          </div>
+          <div class="between" style="font-size:12px;background:var(--panel2);padding:5px 8px;border-radius:8px;border:1px solid var(--bd);">
+            <span class="txt-mut">目前戰場金幣</span>
+            <b class="txt-gold">$<span id="cheatCashLive">0</span></b>
+          </div>
+          <div class="cheat-grid4">
+            <button type="button" class="btn-xs btn-gold" data-act="btl-cheat-add-cash" data-val="1000">+$1,000</button>
+            <button type="button" class="btn-xs btn-gold" data-act="btl-cheat-add-cash" data-val="10000">+$10,000</button>
+            <button type="button" class="btn-xs btn-gold" data-act="btl-cheat-add-cash" data-val="100000">+$100,000</button>
+            <button type="button" class="btn-xs btn-gold" data-act="btl-cheat-add-cash" data-val="1000000">+$1,000,000</button>
+          </div>
+          <div class="cheat-inp-row">
+            <input id="cheatCashInput" class="inp" type="number" min="0" step="1000" value="50000" placeholder="自訂金額">
+            <button type="button" class="btn-xs btn-em" data-act="btl-cheat-custom-add">+ 加金幣</button>
+            <button type="button" class="btn-xs btn-cyan" data-act="btl-cheat-custom-set">= 設為</button>
+          </div>
+          <button type="button" class="btn-xs w100" id="btnCheatInfCash" data-act="btl-cheat-inf-cash">♾️ 無限金幣: 關</button>
+          <div class="cheat-grid4">
+            <button type="button" class="btn-xs" id="btnCheatGod" data-act="btl-cheat-god">🛡️ 基地無敵: 關</button>
+            <button type="button" class="btn-xs btn-pur" data-act="btl-cheat-fill-cd">⚡ 滿能量/清CD</button>
+            <button type="button" class="btn-xs btn-cyan" data-act="btl-cheat-next-wave">⏩ 立即下波</button>
+            <button type="button" class="btn-xs btn-red" data-act="btl-cheat-clear">💥 清空敵人</button>
+          </div>
+        </div>
+      </div>
+      <div id="btlSkillBar"></div>
+    </div>
+    <aside class="btl-inspector" id="btlInspector"></aside>
+  </div>
+  <footer class="btl-dock" id="btlDock"></footer>
+</section>
+
+<!-- MODAL BACKDROP -->
+<div id="modalBackdrop">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title" id="modalTitle">資訊</div>
+      <button type="button" class="modal-close" data-act="close-modal">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- END OVERLAY -->
+<div id="endOverlay">
+  <div class="end-card" id="endCard"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toastBox"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 1. CONSTANTS & GAME DATA ==================== */
+const SAVE_KEY = 'rare_ones_td_v9';
+const RARITY = {
+  common:{name:'普通',color:'#94a3b8',crys:'普通結晶',box:'普通箱',order:1},
+  rare:{name:'稀有',color:'#38bdf8',crys:'稀有結晶',box:'稀有箱',order:2},
+  sr:{name:'超級稀有',color:'#a855f7',crys:'超級稀有結晶',box:'超級稀有箱',order:3},
+  epic:{name:'史詩',color:'#f97316',crys:'史詩結晶',box:'史詩箱',order:4},
+  leg:{name:'傳奇',color:'#fbbf24',crys:'傳奇結晶',box:'傳奇箱',order:5}
+};
+const MAT_LIST = ['木偶吊飾物','軍隊襟章','擊殺日記','螺絲釘','腐化物'];
+const STONE_LIST = ['紅石','藍石','綠石','黑石'];
+const LV_REQ = [
+  null,null,
+  {xp:100},{xp:250},{xp:450,mat:1},{xp:700},{xp:1000},{xp:1400,mat:3},{xp:1900},{xp:2500},{xp:3200,mat:7},
+  {xp:4000,st:'紅石',sc:1},{xp:5000,st:'藍石',sc:1},{xp:6200,st:'綠石',sc:2},{xp:7600,st:'紅石',sc:2},{xp:9200,st:'藍石',sc:2},
+  {xp:11100,st:'綠石',sc:3},{xp:13300,st:'紅石',sc:3},{xp:15800,st:'藍石',sc:3},{xp:18700,st:'綠石',sc:3},{xp:22000,st:'黑石',sc:1}
+];
+
+const REF_GRADES = [
+  {g:'F',w:12,min:-5,max:-1.5,c:'#94a3b8'},{g:'E',w:16,min:-1.4,max:2,c:'#cbd5e1'},{g:'D',w:20,min:2.1,max:5.5,c:'#86efac'},
+  {g:'C',w:18,min:5.6,max:9,c:'#34d399'},{g:'B',w:13,min:9.1,max:12.5,c:'#38bdf8'},{g:'A',w:9,min:12.6,max:16,c:'#818cf8'},
+  {g:'S',w:6,min:16.1,max:19,c:'#c084fc'},{g:'SS',w:3.5,min:19.1,max:21.5,c:'#f472b6'},{g:'SSS',w:2,min:21.6,max:23,c:'#fb923c'},
+  {g:'Z',w:0.5,min:23.1,max:25,c:'#fbbf24'}
+];
+
+const TRAITS = [
+  {id:'str1',name:'大力士1',w:21,c:'#94a3b8',desc:'ATK +8%',eff:{atk:8}},
+  {id:'vis1',name:'視野1',w:24,c:'#94a3b8',desc:'RNG +8%',eff:{rng:8}},
+  {id:'asn1',name:'刺客1',w:22,c:'#94a3b8',desc:'SPA -5%',eff:{spa:5}},
+  {id:'str2',name:'大力士2',w:12,c:'#38bdf8',desc:'ATK +16%',eff:{atk:16}},
+  {id:'vis2',name:'視野2',w:10,c:'#38bdf8',desc:'RNG +16%',eff:{rng:16}},
+  {id:'asn2',name:'刺客2',w:15,c:'#38bdf8',desc:'SPA -10%',eff:{spa:10}},
+  {id:'str3',name:'大力士3',w:5.6,c:'#a855f7',desc:'ATK +25%',eff:{atk:25}},
+  {id:'vis3',name:'視野3',w:7,c:'#a855f7',desc:'RNG +25%',eff:{rng:25}},
+  {id:'asn3',name:'刺客3',w:6,c:'#a855f7',desc:'SPA -15%',eff:{spa:15}},
+  {id:'brk',name:'擊破',w:2.4,c:'#f97316',desc:'ATK +15%, 無視20%護甲',eff:{atk:15,pen:20}},
+  {id:'wlth',name:'財富',w:1,c:'#fbbf24',desc:'波次現金 +15%, ATK +10%',eff:{atk:10,cash:15}},
+  {id:'hawk',name:'鷹眼',w:4,c:'#38bdf8',desc:'RNG +30%, 暴擊率 +10%',eff:{rng:30,cc:10}},
+  {id:'soul',name:'靈魂',w:2.6,c:'#c084fc',desc:'DoT傷害 +25%, ATK +12%',eff:{atk:12,dot:25}},
+  {id:'heaven',name:'天堂之眼',w:0.25,c:'#fbbf24',desc:'ATK +35%, RNG +35%, 暴擊率 +15%',eff:{atk:35,rng:35,cc:15}},
+  {id:'reaper',name:'死神的偏視',w:0.2,c:'#f43f5e',desc:'ATK +45%, SPA -15%, 暴傷 +35%',eff:{atk:45,spa:15,cd:35}},
+  {id:'lucky',name:'幸運女神的偏視',w:0.1,c:'#10b981',desc:'暴擊率 +35%, 暴傷 +50%, 現金 +20%',eff:{cc:35,cd:50,cash:20}},
+  {id:'king_t',name:'王',w:0.05,c:'#fde047',desc:'全屬性大幅強化: ATK+60% SPA-20% RNG+30% 暴率+20% 暴傷+40%',eff:{atk:60,spa:20,rng:30,cc:20,cd:40}}
+];
+const TRAIT_MAP = Object.fromEntries(TRAITS.map(t=>[t.id,t]));
+
+/* EXACT 18 V1 UNITS */
+const UNITS = [
+  {id:'gunner',name:'槍手',r:'common',impl:true,mat:'木偶吊飾物',lim:4,tags:['單體','連射','暴擊'],ico:'🔫',col:'#60a5fa',
+    lvs:[
+      {c:100,atk:12,spa:1.2,rng:22},{c:150,atk:18,spa:1.15,rng:23},{c:260,atk:26,spa:1.1,rng:24},{c:420,atk:36,spa:1.05,rng:25},
+      {c:700,req:7,atk:48,spa:1.0,rng:27},{c:1100,atk:62,spa:1.0,rng:28},{c:1600,atk:78,spa:0.95,rng:29},
+      {c:2400,req:10,atk:98,spa:0.9,rng:31},{c:3400,atk:125,spa:0.85,rng:33}
+    ],
+    es:[
+      'E1: 全等級連射子彈數 +2',
+      'E2: 暴擊時暈眩目標 0.075秒',
+      'E3: 基礎 ATK +25%',
+      'E4: 每2次攻擊額外發射2發冰彈(減速5% 1秒)，命中使下次SPA -0.4秒',
+      'E5: 基礎 RNG ×1.65',
+      'E6: 暴擊率 +100%，溢出暴率以1/2轉為暴傷(受魔術師轉化時失效)'
+    ],
+    kit:'Lv.5+ 暴擊率+25%，暴率≥100%觸發1.5×過暴傷害。Lv.6-7連射5發，Lv.8-9連射6發。Lv.8+ 同輪連射每命中1發使下發+10%暴率與+20%暴傷。'
+  },
+  {id:'sniper',name:'軍隊狙擊手',r:'common',impl:true,mat:'軍隊襟章',lim:3,tags:['對空','單體','無限射程','破甲'],ico:'🎯',col:'#ef4444',
+    lvs:[
+      {c:180,atk:35,spa:3.2,rng:999},{c:260,atk:55,spa:3.0,rng:999},{c:420,atk:82,spa:2.9,rng:999},{c:680,atk:118,spa:2.8,rng:999},
+      {c:1100,req:7,atk:165,spa:2.7,rng:999},{c:1700,atk:225,spa:2.6,rng:999},{c:2500,atk:300,spa:2.5,rng:999},
+      {c:3600,req:10,atk:410,spa:2.4,rng:999}
+    ],
+    es:[
+      'E1: 全等級彈射次數 +1',
+      'E2: 流血上限升至5層，每秒傷害升至 1/6 ATK',
+      'E3: 基礎暴擊率 +50%',
+      'E4: 每次攻擊自身ATK +5%(上限50%，持續10秒)',
+      'E5: 基礎 ATK +20%',
+      'E6: 額外向±15°方向追加射擊(雙金翼彈道)'
+    ],
+    kit:'無限射程、對空、100%無視護甲、瞬發雷射。Lv.5-7彈射1次，Lv.8彈射2次。Lv.8命中附加流血(1/10 ATK/秒，3秒，最高3層，不可暴擊)。'
+  },
+  {id:'swordsman',name:'劍手',r:'common',impl:true,mat:'木偶吊飾物',lim:5,tags:['群體','扇形','易傷','共鳴'],ico:'⚔️',col:'#f59e0b',
+    lvs:[
+      {c:90,atk:18,spa:1.4,rng:14},{c:140,atk:28,spa:1.35,rng:15},{c:240,atk:42,spa:1.3,rng:16},{c:400,atk:60,spa:1.25,rng:17},
+      {c:680,req:7,atk:84,spa:1.2,rng:18},{c:1050,atk:112,spa:1.15,rng:19},{c:1550,atk:148,spa:1.1,rng:20},
+      {c:2300,req:10,atk:195,spa:1.05,rng:22}
+    ],
+    es:[
+      'E1: 中心甜蜜點擴為75°金色扇區，傷害倍率升至 ×1.75',
+      'E2: 每次攻擊 RNG +5%(上限35%，持續15秒)',
+      'E3: 基礎 RNG +10',
+      'E4: 易傷印記上限升至2層',
+      'E5: 基礎 ATK +20%',
+      'E6: 單次揮砍命中≥10名敵人，下次SPA縮短100%(立即重置)'
+    ],
+    kit:'扇形AOE(135°/Lv5 165°/Lv8 180°)，中心直線×1.5傷。命中附加易傷(+5%/Lv5:+10%/Lv7:+15%/Lv8:+20%)。範圍內每名劍手提供+5% ATK(上限50%)。'
+  },
+  {id:'rocket',name:'軍隊火箭軍',r:'rare',impl:true,mat:'軍隊襟章',lim:3,tags:['群體','燃燒','對空(Lv4+)','狂暴'],ico:'🚀',col:'#fb923c',
+    lvs:[
+      {c:260,atk:48,spa:3.6,rng:26},{c:420,atk:76,spa:3.5,rng:27},{c:720,atk:115,spa:3.4,rng:29},
+      {c:1250,req:7,atk:170,spa:3.2,rng:31},{c:2100,atk:245,spa:3.0,rng:33},{c:3400,req:10,atk:350,spa:2.8,rng:35}
+    ],
+    es:[
+      'E1: 副迷你火箭也會留下小型火海(1/3火傷、1/2範圍、2秒)',
+      'E2: Lv.6 火焰領域範圍由 1/4 擴至 1/2',
+      'E3: 基礎 ATK +25%',
+      'E4: 頭頂能量條(上限100)，每次攻擊或火傷+1；滿100進入狂暴(SPA÷2，每秒降1)',
+      'E5: 基礎 SPA -10%',
+      'E6: 攻擊無視敵人護甲'
+    ],
+    kit:'AOE火箭與地面火海。Lv.4+對空並發射2枚副火箭(1/3 ATK)，火海附加燃燒DoT(最高3層)。Lv.6開啟火焰領域使火傷+20%。'
+  },
+  {id:'assassin',name:'殺手',r:'rare',impl:true,mat:'擊殺日記',lim:4,tags:['群體','迴旋鏢','流血','賞金'],ico:'🗡️',col:'#c084fc',
+    lvs:[
+      {c:160,atk:22,spa:1.8,rng:20},{c:240,atk:32,spa:1.75,rng:21},{c:360,atk:45,spa:1.7,rng:22},{c:520,atk:62,spa:1.65,rng:23},
+      {c:820,req:7,atk:84,spa:1.6,rng:25},{c:1150,atk:108,spa:1.55,rng:26},{c:1550,atk:136,spa:1.5,rng:27},{c:2000,atk:168,spa:1.45,rng:28},
+      {c:2550,atk:205,spa:1.4,rng:29},{c:3300,req:10,atk:255,spa:1.35,rng:31},{c:4200,atk:310,spa:1.3,rng:32},{c:5300,atk:375,spa:1.25,rng:34}
+    ],
+    es:[
+      'E1: 全體友軍對賞金標記目標傷害 +10%',
+      'E2: Lv.5-12 Boss必定獲得賞金標記，且流血持續3秒→5秒',
+      'E3: 基礎 ATK +50%',
+      'E4: 自身(含DoT)對賞金目標傷害 +50%',
+      'E5: 基礎 RNG ×1.5',
+      'E6: 流血上限升至9層，每層附加 +1.5% DoT易傷'
+    ],
+    kit:'Lv.1-4單手裡劍，Lv.5-9雙迴旋鏢，Lv.10-12三迴旋鏢。流血可暴擊且吃DoT加成。Lv.5+敵人生成時機率掛賞金🎯💰，擊殺獲額外波次現金。'
+  },
+  {id:'airforce',name:'空軍',r:'rare',impl:true,mat:'軍隊襟章',lim:2,tags:['支援','對空','主動技','沉默'],ico:'✈️',col:'#38bdf8',
+    lvs:[
+      {c:300,atk:25,spa:2.2,rng:30},{c:550,atk:40,spa:2.1,rng:30},{c:950,atk:60,spa:2.0,rng:30},
+      {c:1800,req:10,atk:95,spa:1.9,rng:32},{c:3200,atk:140,spa:1.8,rng:34}
+    ],
+    es:[
+      'E1: 範圍內友軍無視 18% 護甲',
+      'E2: 每60秒為範圍內友軍提供 SPA -10%(持續40秒)',
+      'E3: 基礎 RNG ×1.3',
+      'E4: 干擾領域阻止範圍內敵人施放技能(🔇可沉默搶匪暈眩)',
+      'E5: 基礎 RNG ×1.3',
+      'E6: 主動空襲倍率 1000%→2000%，冷卻 300s→240s'
+    ],
+    kit:'每30秒為範圍友軍提供+20%~40% ATK增益。Lv.4+解鎖主動技「✈️ 戰術空襲」，轟炸最高血量敵人，造成場上最高攻擊力單位1000%的AOE傷害(無視50%護甲，可暴擊)。'
+  },
+  {id:'catrare',name:'貓稀人',r:'rare',impl:true,mat:'擊殺日記',lim:2,tags:['追擊','標記','連攜','暴擊'],ico:'🐱',col:'#f472b6',
+    lvs:[
+      {c:50,atk:20,spa:0,rng:24},{c:150,atk:40,spa:0,rng:25},{c:400,atk:80,spa:0,rng:26},{c:1600,atk:140,spa:0,rng:27},
+      {c:4000,req:7,atk:200,spa:10,rng:29},{c:2400,atk:260,spa:9,rng:30},{c:2800,atk:320,spa:8,rng:31},{c:3200,atk:380,spa:7,rng:32},
+      {c:7500,req:10,atk:420,spa:6,rng:34}
+    ],
+    es:[
+      'E1: 轉移標記保留層數，且貓稀人在場時敵人受全傷 ×1.1',
+      'E2: 主動SPA攻擊倍率升至 100%',
+      'E3: 基礎暴擊傷害 +40%',
+      'E4: 觸發追擊時下次SPA縮短 100%',
+      'E5: 基礎 RNG ×1.5',
+      'E6: 主動攻擊附加+1層🐱標記，並造成85%常規+15%真實傷害'
+    ],
+    kit:'自動標記範圍內最靠近基地敵人🐱(0/3，滿階0/2)，友軍非DoT攻擊+1層，滿層觸發100% ATK追擊🐾。與獵人同場自動連攜：雙暴提升、追擊縮短獵人SPA÷1.5。'
+  },
+  {id:'designer',name:'設計師',r:'sr',impl:false,mat:'螺絲釘',lim:2,tags:['支援','減費','護盾'],ico:'📐',col:'#a855f7',
+    lvs:[{c:250,atk:30,spa:2.2,rng:26},{c:450,atk:55,spa:2.1,rng:28},{c:800,atk:95,spa:2.0,rng:30},{c:1400,req:7,atk:150,spa:1.9,rng:32},{c:2400,req:10,atk:230,spa:1.8,rng:35}],
+    es:['E1: 範圍友軍升級費用 -8%','E2: 攻擊附帶15%減速2秒','E3: 基礎ATK+25%','E4: 每波額外+15%現金','E5: 基礎RNG+25%','E6: 範圍友軍全傷+18%'],
+    kit:'戰術支援與減速控制單位，為周圍友軍提供增益與控場。'
+  },
+  {id:'dj',name:'DJ',r:'sr',impl:false,mat:'螺絲釘',lim:2,tags:['支援','光環','攻速'],ico:'🎧',col:'#22d3ee',
+    lvs:[{c:280,atk:22,spa:1.8,rng:28},{c:500,atk:38,spa:1.7,rng:30},{c:900,atk:62,spa:1.6,rng:32},{c:1500,req:7,atk:95,spa:1.5,rng:34},{c:2600,req:10,atk:140,spa:1.4,rng:36}],
+    es:['E1: 光環SPA-8%','E2: 光環RNG+12%','E3: 基礎RNG+20%','E4: 光環ATK+15%','E5: 基礎SPA-15%','E6: 全圖友軍暴傷+25%'],
+    kit:'音浪光環支援，常駐提升範圍內友軍攻擊速度與射程。'
+  },
+  {id:'rifle',name:'軍隊步槍軍',r:'sr',impl:false,mat:'軍隊襟章',lim:4,tags:['單體','對空','穩定'],ico:'🪖',col:'#4ade80',
+    lvs:[{c:220,atk:36,spa:0.9,rng:26},{c:380,atk:58,spa:0.85,rng:27},{c:680,atk:88,spa:0.8,rng:29},{c:1200,req:7,atk:130,spa:0.75,rng:31},{c:2100,req:10,atk:190,spa:0.7,rng:33}],
+    es:['E1: 暴擊率+15%','E2: 對空傷害+25%','E3: 基礎ATK+25%','E4: 每3發造成1.8×重擊','E5: 基礎SPA-12%','E6: 無視30%護甲'],
+    kit:'高射速對空步槍兵，穩定輸出單體火力。'
+  },
+  {id:'shotgun',name:'軍隊散彈奇兵',r:'sr',impl:false,mat:'軍隊襟章',lim:3,tags:['群體','近戰','擊退'],ico:'💥',col:'#fb7185',
+    lvs:[{c:240,atk:55,spa:1.7,rng:16},{c:420,atk:92,spa:1.65,rng:17},{c:740,atk:142,spa:1.6,rng:18},{c:1300,req:7,atk:215,spa:1.55,rng:19},{c:2300,req:10,atk:320,spa:1.45,rng:21}],
+    es:['E1: 扇形範圍擴大','E2: 命中附帶短暫減速','E3: 基礎ATK+30%','E4: 近距傷害+25%','E5: 基礎SPA-12%','E6: 每次射擊雙連發'],
+    kit:'近距離高爆發扇形散彈，清雜效率極高。'
+  },
+  {id:'magician',name:'魔術師',r:'epic',impl:false,mat:'木偶吊飾物',lim:2,tags:['群體','暴擊轉化','支援'],ico:'🎩',col:'#e879f9',
+    lvs:[{c:350,atk:75,spa:2.0,rng:28},{c:650,atk:125,spa:1.9,rng:30},{c:1150,atk:195,spa:1.8,rng:32},{c:2000,req:7,atk:295,spa:1.7,rng:34},{c:3400,req:10,atk:430,spa:1.6,rng:36}],
+    es:['E1: 範圍友軍暴擊率+15%','E2: 魔術卡AOE擴大','E3: 基礎ATK+30%','E4: 轉化光環賦予友軍+35%暴傷','E5: 基礎RNG+25%','E6: 攻擊無視40%護甲'],
+    kit:'群體魔術卡牌與暴擊增幅光環，可轉化友軍暴擊屬性。'
+  },
+  {id:'farmer',name:'農民',r:'epic',impl:false,mat:'木偶吊飾物',lim:3,tags:['經濟','產錢'],ico:'🌾',col:'#eab308',
+    lvs:[{c:200,atk:0,spa:0,rng:12,inc:120},{c:350,atk:0,spa:0,rng:12,inc:240},{c:650,atk:0,spa:0,rng:12,inc:420},{c:1100,req:7,atk:0,spa:0,rng:12,inc:700},{c:1900,req:10,atk:0,spa:0,rng:12,inc:1150}],
+    es:['E1: 每波產錢+15%','E2: 放置費用-15%','E3: 每波產錢+20%','E4: 波次結束回復基地2HP','E5: 升級費用-15%','E6: 每波產錢+35%'],
+    kit:'純經濟單位，每波結束時提供大量戰場現金。'
+  },
+  {id:'hq',name:'軍事總部',r:'epic',impl:false,mat:'軍隊襟章',lim:2,tags:['召喚','支援'],ico:'🏢',col:'#64748b',
+    lvs:[{c:400,atk:65,spa:2.8,rng:30},{c:750,atk:115,spa:2.6,rng:32},{c:1300,atk:185,spa:2.4,rng:34},{c:2200,req:7,atk:285,spa:2.2,rng:36},{c:3800,req:10,atk:420,spa:2.0,rng:38}],
+    es:['E1: 召喚砲火傷害+25%','E2: 軍隊系友軍ATK+12%','E3: 基礎ATK+25%','E4: 基地最大HP+20','E5: 基礎SPA-15%','E6: 攻擊附帶大範圍砲擊'],
+    kit:'軍隊核心指揮部，提供遠程砲火支援與軍隊協同。'
+  },
+  {id:'cyborg',name:'錯誤生化人',r:'epic',impl:false,mat:'腐化物',lim:3,tags:['群體','雷射','破甲'],ico:'🤖',col:'#14b8a6',
+    lvs:[{c:380,atk:95,spa:1.9,rng:27},{c:700,atk:160,spa:1.8,rng:29},{c:1250,atk:250,spa:1.7,rng:31},{c:2100,req:7,atk:370,spa:1.6,rng:33},{c:3600,req:10,atk:540,spa:1.5,rng:35}],
+    es:['E1: 無視35%護甲','E2: 攻擊附帶20%減速','E3: 基礎ATK+30%','E4: 暴擊傷害+40%','E5: 基礎SPA-15%','E6: 雷射穿透全體目標'],
+    kit:'失控生化雷射單位，擅長對付高護甲敵群。'
+  },
+  {id:'king',name:'平凡王',r:'leg',impl:false,mat:'腐化物',lim:1,tags:['群體','王權','全能'],ico:'👑',col:'#fbbf24',
+    lvs:[{c:600,atk:180,spa:2.2,rng:32},{c:1100,atk:300,spa:2.0,rng:34},{c:1900,atk:470,spa:1.9,rng:36},{c:3200,req:7,atk:700,spa:1.8,rng:38},{c:5200,req:10,atk:1050,spa:1.6,rng:40}],
+    es:['E1: 全場友軍ATK+12%','E2: 暴擊率+25%','E3: 基礎ATK+35%','E4: 無視50%護甲','E5: 基礎SPA-15%','E6: 攻擊附帶真實傷害25%'],
+    kit:'傳奇統治者，兼具毀滅性群體輸出與全場領袖光環。'
+  },
+  {id:'hunter',name:'獵人',r:'leg',impl:false,mat:'擊殺日記',lim:2,tags:['單體','對空','標記','連攜'],ico:'🏹',col:'#10b981',
+    lvs:[{c:480,atk:150,spa:2.1,rng:34},{c:880,atk:250,spa:2.0,rng:36},{c:1550,atk:390,spa:1.9,rng:38},{c:2600,req:7,atk:580,spa:1.8,rng:40},{c:4200,req:10,atk:860,spa:1.65,rng:42}],
+    es:['E1: 標記敵人受全傷+15%','E2: 對Boss傷害+30%','E3: 基礎ATK+35%','E4: 暴擊率+25%','E5: 基礎RNG+30%','E6: 擊殺標記立即重置SPA'],
+    kit:'傳奇狙獵手，自動標記高威脅目標。與貓稀人同場觸發強大雙向連攜！'
+  },
+  {id:'rose',name:'玫瑰王',r:'leg',impl:false,mat:'腐化物',lim:1,tags:['群體','持續傷害','控場'],ico:'🌹',col:'#f43f5e',
+    lvs:[{c:550,atk:165,spa:2.0,rng:30},{c:1000,atk:275,spa:1.9,rng:32},{c:1750,atk:430,spa:1.8,rng:34},{c:2900,req:7,atk:650,spa:1.7,rng:36},{c:4800,req:10,atk:960,spa:1.55,rng:38}],
+    es:['E1: 荊棘流血傷害+40%','E2: 範圍敵人減速20%','E3: 基礎ATK+35%','E4: 流血可疊加至8層','E5: 基礎RNG+25%','E6: 敵人死亡綻放玫瑰AOE'],
+    kit:'傳奇荊棘女王，以高頻群體流血與減速統治戰場。'
+  }
+];
+const UNIT_MAP = Object.fromEntries(UNITS.map(u=>[u.id,u]));
+
+/* WEAPONS & EQUIPMENT TEMPLATES */
+const GENERIC_WEAPONS = [
+  {tpl:'w_sword',name:'劍',ico:'🗡️',attrs:[{k:'atk',l:'ATK%',min:8,max:22},{k:'cd',l:'暴傷%',min:10,max:30}]},
+  {tpl:'w_shield',name:'盾',ico:'🛡️',attrs:[{k:'atk',l:'ATK%',min:5,max:15},{k:'rng',l:'RNG%',min:6,max:18}]},
+  {tpl:'w_gun',name:'槍',ico:'🔫',attrs:[{k:'cc',l:'暴率%',min:6,max:18},{k:'spa',l:'SPA-%',min:4,max:14}]},
+  {tpl:'w_spear',name:'矛',ico:'🔱',attrs:[{k:'atk',l:'ATK%',min:10,max:25},{k:'pen',l:'破甲%',min:8,max:24}]},
+  {tpl:'w_book',name:'書',ico:'📖',attrs:[{k:'dot',l:'DoT%',min:10,max:28},{k:'rng',l:'RNG%',min:8,max:20}]}
+];
+const EXCL_WEAPONS = [
+  {tpl:'ex_card',name:'啤牌',ico:'🃏',owner:'magician',attrs:[{k:'atk',l:'ATK%',min:16,max:34},{k:'cd',l:'暴傷%',min:20,max:45}]},
+  {tpl:'ex_hoe',name:'鋤頭',ico:'⛏️',owner:'farmer',attrs:[{k:'cash',l:'現金%',min:15,max:35},{k:'rng',l:'RNG%',min:10,max:25}]},
+  {tpl:'ex_manual',name:'軍用手冊',ico:'📘',owner:'hq',attrs:[{k:'atk',l:'ATK%',min:18,max:36},{k:'spa',l:'SPA-%',min:8,max:18}]},
+  {tpl:'ex_seed',name:'錯誤種子碼',ico:'💾',owner:'cyborg',attrs:[{k:'atk',l:'ATK%',min:20,max:38},{k:'pen',l:'破甲%',min:15,max:35}]},
+  {tpl:'ex_cross',name:'十字架',ico:'✝️',owner:'king',attrs:[{k:'atk',l:'ATK%',min:22,max:42},{k:'cc',l:'暴率%',min:12,max:26}]},
+  {tpl:'ex_rifle',name:'獵槍',ico:'🎯',owner:'hunter',attrs:[{k:'atk',l:'ATK%',min:20,max:40},{k:'cd',l:'暴傷%',min:25,max:55}]},
+  {tpl:'ex_flower',name:'鮮花',ico:'🌹',owner:'rose',attrs:[{k:'atk',l:'ATK%',min:18,max:38},{k:'dot',l:'DoT%',min:20,max:45}]}
+];
+const EQ_SETS = [
+  {id:'student',name:'學生',b2:'ATK +10%',b4:'SPA -10%, 暴率 +8%',e2:{atk:10},e4:{spa:10,cc:8}},
+  {id:'army',name:'軍隊',b2:'RNG +12%',b4:'ATK +18%, 破甲 +15%',e2:{rng:12},e4:{atk:18,pen:15}},
+  {id:'hunter_s',name:'獵人',b2:'暴率 +10%',b4:'暴傷 +35%, ATK +12%',e2:{cc:10},e4:{cd:35,atk:12}},
+  {id:'tech',name:'科技',b2:'SPA -8%',b4:'RNG +20%, 暴傷 +20%',e2:{spa:8},e4:{rng:20,cd:20}},
+  {id:'mortal',name:'凡人',b2:'ATK +15%',b4:'ATK +25%, 現金 +10%',e2:{atk:15},e4:{atk:25,cash:10}},
+  {id:'soul_s',name:'忘魂',b2:'DoT +18%',b4:'DoT +35%, ATK +15%',e2:{dot:18},e4:{dot:35,atk:15}}
+];
+const EQ_SLOTS = [{k:'head',l:'頭',ico:'🪖'},{k:'hand',l:'手',ico:'🧤'},{k:'leg',l:'腿',ico:'👖'},{k:'foot',l:'腳',ico:'🥾'}];
+
+/* WORLDS & ROUTES */
+const WORLDS = [
+  {id:'city',name:'城市危機',desc:'霓虹都市遭突襲，防禦主幹道並擊敗搶匪頭目。',col:'#38bdf8',
+    path:[[0.04,0.22],[0.32,0.22],[0.32,0.74],[0.68,0.74],[0.68,0.32],[0.96,0.32]]},
+  {id:'base',name:'軍事基地',desc:'重裝防線與空降通道，考驗破甲與對空配置。',col:'#10b981',
+    path:[[0.04,0.75],[0.26,0.75],[0.26,0.25],[0.54,0.25],[0.54,0.75],[0.80,0.75],[0.80,0.45],[0.96,0.45]]},
+  {id:'hq_w',name:'獵人總部',desc:'高壓迂迴走廊，高速與高血量敵人輪番衝鋒。',col:'#f43f5e',
+    path:[[0.04,0.50],[0.22,0.20],[0.48,0.20],[0.48,0.80],[0.75,0.80],[0.75,0.25],[0.96,0.55]]}
+];
+
+/* ==================== 2. SAFE STORAGE & STATE ==================== */
+let memStore = {};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return memStore[k]||null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){memStore[k]=v;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){delete memStore[k];}}
+
+function makeUnitSave(lv=1,e=0){
+  return {lv,e,trait:null,ref:{atk:null,spa:null,rng:null},wpn:null,eq:{head:null,hand:null,leg:null,foot:null}};
+}
+function defaultSave(){
+  return {
+    v:9,gems:400,gold:1000,dcoin:0,xp:0,
+    trainStone:5,refStone:5,perfStone:1,
+    mats:{'木偶吊飾物':0,'軍隊襟章':0,'擊殺日記':0,'螺絲釘':0,'腐化物':0},
+    stones:{'紅石':0,'藍石':0,'綠石':0,'黑石':0},
+    crystals:{common:0,rare:0,sr:0,epic:0,leg:0},
+    shards:{},
+    boxes:{common:0,rare:0,sr:0,epic:0,leg:0},
+    boxPity:{common:0,rare:0,sr:0,epic:0,leg:0},
+    owned:{gunner:makeUnitSave(1,0),swordsman:makeUnitSave(1,0)},
+    team:['gunner','swordsman',null,null,null,null],
+    weapons:[],equips:[],
+    codes:{},testMode:false,uidSeq:100,
+    clears:{},
+    prefs:{filterOwned:false,traitTarget:null,refTarget:'S'}
+  };
+}
+function ensureSaveSchema(s){
+  const d = defaultSave();
+  if(!s || typeof s!=='object') return d;
+  for(const k of ['gems','gold','dcoin','xp','trainStone','refStone','perfStone','uidSeq']){
+    if(typeof s[k]!=='number' || isNaN(s[k])) s[k]=d[k];
+  }
+  s.mats = Object.assign({},d.mats,s.mats||{});
+  s.stones = Object.assign({},d.stones,s.stones||{});
+  s.crystals = Object.assign({},d.crystals,s.crystals||{});
+  s.shards = (s.shards && typeof s.shards==='object') ? s.shards : {};
+  s.boxes = Object.assign({},d.boxes,s.boxes||{});
+  s.boxPity = Object.assign({},d.boxPity,s.boxPity||{});
+  s.codes = (s.codes && typeof s.codes==='object') ? s.codes : {};
+  s.clears = (s.clears && typeof s.clears==='object') ? s.clears : {};
+  s.prefs = Object.assign({},d.prefs,s.prefs||{});
+  if(!Array.isArray(s.weapons)) s.weapons=[];
+  if(!Array.isArray(s.equips)) s.equips=[];
+  if(!Array.isArray(s.team) || s.team.length!==6) s.team=d.team.slice();
+  if(!s.owned || typeof s.owned!=='object' || Object.keys(s.owned).length===0) s.owned=d.owned;
+  for(const uid of Object.keys(s.owned)){
+    if(!UNIT_MAP[uid]){delete s.owned[uid];continue;}
+    const u = s.owned[uid];
+    u.lv = Math.max(1,Math.min(20,Number(u.lv)||1));
+    u.e = Math.max(0,Math.min(6,Number(u.e)||0));
+    if(!u.ref || typeof u.ref!=='object') u.ref={atk:null,spa:null,rng:null};
+    if(!u.eq || typeof u.eq!=='object') u.eq={head:null,hand:null,leg:null,foot:null};
+  }
+  s.testMode = !!s.testMode;
+  return s;
+}
+function loadSave(){
+  try{
+    const raw = lsGet(SAVE_KEY);
+    return ensureSaveSchema(raw ? JSON.parse(raw) : null);
+  }catch(e){return defaultSave();}
+}
+let S = loadSave();
+function saveNow(){try{lsSet(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+
+/* UI STATE */
+const UI = {
+  tab:'Unit',
+  selUnit:'gunner',
+  selE:1,
+  igLv:1,
+  drawerOpen:false,
+  itemSub:'weapons',
+  stageSub:'story',
+  worldIdx:0,
+  diff:'easy',
+  gachaTab:'unit'
+};
+
+/* ==================== 3. HELPERS & GENERATORS ==================== */
+function toast(msg){
+  const box=document.getElementById('toastBox');
+  if(!box) return;
+  const el=document.createElement('div');
+  el.className='toast-item';
+  el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},2400);
+}
+function openModal(title,html){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+function fmt(n){return Math.round(n*10)/10;}
+function rPick(arr,wKey='w'){
+  let tot=0; for(const x of arr) tot+=x[wKey];
+  let r=Math.random()*tot;
+  for(const x of arr){r-=x[wKey];if(r<=0) return x;}
+  return arr[arr.length-1];
+}
+function rollRefStat(isSpa,perfect=false){
+  let g = perfect ? REF_GRADES[REF_GRADES.length-1] : rPick(REF_GRADES,'w');
+  let v = +(g.min + Math.random()*(g.max-g.min)).toFixed(1);
+  if(perfect) v = +(23.5 + Math.random()*1.5).toFixed(1);
+  return {g:g.g,c:g.c,v:isSpa ? -v : v,pct:v};
+}
+function makeWeapon(tplObj,isExcl){
+  const attrs = tplObj.attrs.map(a=>{
+    const val = +(a.min + Math.random()*(a.max-a.min)).toFixed(1);
+    return {k:a.k,l:a.l,min:a.min,max:a.max,val};
+  });
+  const q = Math.round(attrs.reduce((s,a)=>s+(a.val-a.min)/Math.max(1,a.max-a.min),0)/attrs.length*100);
+  return {id:'w'+(++S.uidSeq),tpl:tplObj.tpl,name:tplObj.name,ico:tplObj.ico,isExcl:!!isExcl,owner:tplObj.owner||null,attrs,q,eqBy:null};
+}
+function makeEquip(setObj,slotObj){
+  const pool = [{k:'atk',l:'ATK%',min:4,max:14},{k:'spa',l:'SPA-%',min:2,max:9},{k:'rng',l:'RNG%',min:4,max:14},{k:'cc',l:'暴率%',min:3,max:11},{k:'cd',l:'暴傷%',min:6,max:22}];
+  const a1 = pool[Math.floor(Math.random()*pool.length)];
+  let a2 = pool[Math.floor(Math.random()*pool.length)];
+  if(a2.k===a1.k) a2 = pool[(pool.indexOf(a1)+1)%pool.length];
+  const attrs = [a1,a2].map(a=>({k:a.k,l:a.l,min:a.min,max:a.max,val:+(a.min+Math.random()*(a.max-a.min)).toFixed(1)}));
+  const q = Math.round(attrs.reduce((s,a)=>s+(a.val-a.min)/Math.max(1,a.max-a.min),0)/attrs.length*100);
+  return {id:'e'+(++S.uidSeq),setId:setObj.id,setName:setObj.name,slot:slotObj.k,slotName:slotObj.l,ico:slotObj.ico,lv:1,attrs,q,eqBy:null};
+}
+function portraitSvg(u,sz=74){
+  const rc = RARITY[u.r].color;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 80 80" style="display:block;flex-shrink:0;">
+    <defs><radialGradient id="pg_${u.id}" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="${u.col}" stop-opacity=".45"/><stop offset="100%" stop-color="#0a1020"/></radialGradient></defs>
+    <rect x="3" y="3" width="74" height="74" rx="16" fill="url(#pg_${u.id})" stroke="${rc}" stroke-width="3"/>
+    <circle cx="40" cy="40" r="24" fill="rgba(255,255,255,.06)" stroke="${rc}" stroke-opacity=".4" stroke-dasharray="4 3"/>
+    <text x="40" y="49" text-anchor="middle" font-size="30">${u.ico}</text>
+  </svg>`;
+}
+
+/* ==================== 4. LOBBY-BASE VS BATTLE-LIVE STATS ==================== */
+function calcLobbyBaseStats(uid, inGameLv=1){
+  const u = UNIT_MAP[uid];
+  const sv = S.owned[uid] || makeUnitSave(1,0);
+  const idx = Math.max(0,Math.min(u.lvs.length-1,inGameLv-1));
+  const row = u.lvs[idx];
+  const lvMult = Math.pow(1.1, sv.lv - 1);
+  let atk = row.atk * lvMult;
+  let spa = row.spa;
+  let rng = row.rng;
+  let cc = 5, cd = 150, pen = 0, dot = 0, cash = 0;
+  const src = [`養成 Lv.${sv.lv} (ATK ×${lvMult.toFixed(2)})`];
+
+  // Permanent Base E-bonuses
+  if(uid==='gunner'){
+    if(sv.e>=3){atk*=1.25;src.push('E3: 基礎ATK+25%');}
+    if(sv.e>=5){rng*=1.65;src.push('E5: 基礎RNG×1.65');}
+    if(sv.e>=6){cc+=100;src.push('E6: 基礎暴率+100%');}
+  }else if(uid==='sniper'){
+    if(sv.e>=3){cc+=50;src.push('E3: 基礎暴率+50%');}
+    if(sv.e>=5){atk*=1.2;src.push('E5: 基礎ATK+20%');}
+  }else if(uid==='swordsman'){
+    if(sv.e>=3){rng+=10;src.push('E3: 基礎RNG+10');}
+    if(sv.e>=5){atk*=1.2;src.push('E5: 基礎ATK+20%');}
+  }else if(uid==='rocket'){
+    if(sv.e>=3){atk*=1.25;src.push('E3: 基礎ATK+25%');}
+    if(sv.e>=5){spa*=0.9;src.push('E5: 基礎SPA-10%');}
+    if(sv.e>=6){pen=100;src.push('E6: 無視護甲');}
+  }else if(uid==='assassin'){
+    if(sv.e>=3){atk*=1.5;src.push('E3: 基礎ATK+50%');}
+    if(sv.e>=5){rng*=1.5;src.push('E5: 基礎RNG×1.5');}
+  }else if(uid==='airforce'){
+    if(sv.e>=3){rng*=1.3;src.push('E3: 基礎RNG×1.3');}
+    if(sv.e>=5){rng*=1.3;src.push('E5: 基礎RNG×1.3');}
+  }else if(uid==='catrare'){
+    if(sv.e>=3){cd+=40;src.push('E3: 基礎暴傷+40%');}
+    if(sv.e>=5){rng*=1.5;src.push('E5: 基礎RNG×1.5');}
+  }else{
+    if(sv.e>=3){atk*=1.25;src.push('E3: 基礎ATK+25%');}
+    if(sv.e>=5){rng*=1.2;src.push('E5: 基礎RNG+20%');}
+  }
+
+  // Refinement
+  let atkP=0, spaP=0, rngP=0;
+  if(sv.ref.atk){atkP+=sv.ref.atk.v; src.push(`洗練ATK ${sv.ref.atk.g} (${sv.ref.atk.v>0?'+':''}${sv.ref.atk.v}%)`);}
+  if(sv.ref.spa){spaP+=(-sv.ref.spa.v); src.push(`洗練SPA ${sv.ref.spa.g} (${sv.ref.spa.v>0?'+':''}${sv.ref.spa.v}%)`);}
+  if(sv.ref.rng){rngP+=sv.ref.rng.v; src.push(`洗練RNG ${sv.ref.rng.g} (${sv.ref.rng.v>0?'+':''}${sv.ref.rng.v}%)`);}
+
+  // Trait
+  if(sv.trait && TRAIT_MAP[sv.trait]){
+    const tr = TRAIT_MAP[sv.trait], e = tr.eff;
+    if(e.atk) atkP+=e.atk; if(e.spa) spaP+=e.spa; if(e.rng) rngP+=e.rng;
+    if(e.cc) cc+=e.cc; if(e.cd) cd+=e.cd; if(e.pen) pen+=e.pen; if(e.dot) dot+=e.dot; if(e.cash) cash+=e.cash;
+    src.push(`詞條「${tr.name}」(${tr.desc})`);
+  }
+
+  // Weapon
+  if(sv.wpn){
+    const w = S.weapons.find(x=>x.id===sv.wpn);
+    if(w){
+      const mult = (w.isExcl && w.owner===uid) ? 1.25 : 1;
+      w.attrs.forEach(a=>{
+        const v = a.val*mult;
+        if(a.k==='atk') atkP+=v; else if(a.k==='spa') spaP+=v; else if(a.k==='rng') rngP+=v;
+        else if(a.k==='cc') cc+=v; else if(a.k==='cd') cd+=v; else if(a.k==='pen') pen+=v;
+        else if(a.k==='dot') dot+=v; else if(a.k==='cash') cash+=v;
+      });
+      src.push(`武器「${w.name}」${w.isExcl&&w.owner===uid?'(專武×1.25)':''}`);
+    }
+  }
+
+  // Equipment & Set bonuses
+  const setCnt = {};
+  for(const sl of EQ_SLOTS){
+    const eid = sv.eq[sl.k];
+    if(!eid) continue;
+    const eq = S.equips.find(x=>x.id===eid);
+    if(!eq) continue;
+    setCnt[eq.setId]=(setCnt[eq.setId]||0)+1;
+    const lvM = 1 + (eq.lv-1)*0.08;
+    eq.attrs.forEach(a=>{
+      const v = a.val*lvM;
+      if(a.k==='atk') atkP+=v; else if(a.k==='spa') spaP+=v; else if(a.k==='rng') rngP+=v;
+      else if(a.k==='cc') cc+=v; else if(a.k==='cd') cd+=v;
+    });
+  }
+  for(const [sid,cnt] of Object.entries(setCnt)){
+    const st = EQ_SETS.find(x=>x.id===sid);
+    if(!st) continue;
+    if(cnt>=2){applyEff(st.e2);src.push(`套裝「${st.name}」2件(${st.b2})`);}
+    if(cnt>=4){applyEff(st.e4);src.push(`套裝「${st.name}」4件(${st.b4})`);}
+  }
+  function applyEff(e){
+    if(e.atk) atkP+=e.atk; if(e.spa) spaP+=e.spa; if(e.rng) rngP+=e.rng;
+    if(e.cc) cc+=e.cc; if(e.cd) cd+=e.cd; if(e.pen) pen+=e.pen; if(e.dot) dot+=e.dot; if(e.cash) cash+=e.cash;
+  }
+
+  atk = +(atk * (1 + atkP/100)).toFixed(1);
+  spa = spa>0 ? +Math.max(0.15, spa * (1 - spaP/100)).toFixed(2) : 0;
+  rng = rng>=900 ? 999 : +(rng * (1 + rngP/100)).toFixed(1);
+  return {atk,spa,rng,cc:fmt(cc),cd:fmt(cd),pen:Math.min(100,fmt(pen)),dot:fmt(dot),cash:fmt(cash),src,cost:row.c,req:row.req||1,inc:row.inc||0};
+}
+
+function calcBattleLiveStats(t, btl){
+  const b = t.lobbyBase;
+  let atkM=1, spaM=1, rngM=1, cc=b.cc, cd=b.cd, pen=b.pen, dot=b.dot;
+  const liveSrc = [];
+  const u = UNIT_MAP[t.uid];
+
+  // Gunner Lv.5+ crit cha
+  if(t.uid==='gunner' && t.igLv>=5){cc+=25;liveSrc.push('槍手Lv.5+: 暴率+25%');}
+  // Sniper E4 stacks
+  if(t.uid==='sniper' && t.e>=4 && t.sniperStack>0){const v=t.sniperStack*5;atkM+=v/100;liveSrc.push(`狙擊E4: ATK+${v}%`);}
+  // Swordsman resonance + E2
+  if(t.uid==='swordsman'){
+    let cnt=0;
+    for(const o of btl.towers){if(o.id!==t.id && o.uid==='swordsman' && Math.hypot(o.x-t.x,o.y-t.y)<=t.lobbyBase.rng*btl.pxUnit) cnt++;}
+    if(cnt>0){const v=Math.min(50,cnt*5);atkM+=v/100;liveSrc.push(`劍手共鳴(${cnt}名): ATK+${v}%`);}
+    if(t.e>=2 && t.swordRngStack>0){const v=t.swordRngStack*5;rngM+=v/100;liveSrc.push(`劍手E2: RNG+${v}%`);}
+  }
+  // Rocket E4 Rage
+  if(t.uid==='rocket' && t.rage){spaM*=0.5;liveSrc.push('火箭軍E4狂暴: SPA÷2');}
+  // Catrare stacks & Hunter partner link
+  if(t.uid==='catrare'){
+    if(t.catCritStack>0){
+      const cap = t.igLv>=9?80:50;
+      const v = Math.min(cap, t.catCritStack*5);
+      cc+=v; liveSrc.push(`貓稀人疊層: 暴率+${v}%`);
+      if(t.igLv>=9){const dv=Math.min(50,t.catCritStack*5);cd+=dv;liveSrc.push(`貓稀人滿階: 暴傷+${dv}%`);}
+    }
+    if(t.partnerId){atkM+=0.2;rngM+=0.25;cc+=15;cd+=30;liveSrc.push('獵人連攜: ATK+20% RNG+25% 暴率+15% 暴傷+30%');}
+  }
+  if(t.uid==='hunter' && t.partnerId){cc+=15;cd+=30;liveSrc.push('貓稀人連攜: 暴率+15% 暴傷+30%');}
+
+  // Air Force / DJ / King / Magician auras
+  let magConv = false;
+  for(const o of btl.towers){
+    const d = Math.hypot(o.x-t.x,o.y-t.y);
+    const oRng = o.lobbyBase.rng * btl.pxUnit;
+    if(o.uid==='airforce' && d<=oRng){
+      if(o.afAtkBuffT>0){const v=15+o.igLv*5;atkM+=v/100;liveSrc.push(`空軍增益: ATK+${v}%`);}
+      if(o.e>=1){pen=Math.min(100,pen+18);liveSrc.push('空軍E1: 破甲+18%');}
+      if(o.e>=2 && o.afSpaBuffT>0){spaM*=0.9;liveSrc.push('空軍E2: SPA-10%');}
+    }
+    if(o.uid==='dj' && d<=oRng){spaM*=0.9;rngM+=0.1;liveSrc.push('DJ音浪: SPA-10% RNG+10%');}
+    if(o.uid==='king' && o.e>=1){atkM+=0.12;liveSrc.push('平凡王E1: 全場ATK+12%');}
+    if(o.uid==='magician' && d<=oRng && o.e>=4){cd+=35;magConv=true;liveSrc.push('魔術師E4: 暴傷+35%');}
+  }
+  // Gunner E6 overcrit conversion
+  if(t.uid==='gunner' && t.e>=6 && cc>100 && !magConv){
+    const add = +((cc-100)*0.5).toFixed(1);
+    cd += add;
+    liveSrc.push(`槍手E6溢暴轉化: 暴傷+${add}%`);
+  }
+  // Dungeon cards
+  if(btl.cardAtk>0){atkM+=btl.cardAtk/100;liveSrc.push(`地下城卡: ATK+${btl.cardAtk}%`);}
+  if(btl.cardSpa>0){spaM*=Math.max(0.5,1-btl.cardSpa/100);liveSrc.push(`地下城卡: SPA-${btl.cardSpa}%`);}
+
+  const atk = +(b.atk * atkM).toFixed(1);
+  const spa = b.spa>0 ? +Math.max(0.12, b.spa * spaM).toFixed(2) : 0;
+  const rng = b.rng>=900 ? 999 : +(b.rng * rngM).toFixed(1);
+  return {atk,spa,rng,cc:fmt(cc),cd:fmt(cd),pen:Math.min(100,fmt(pen)),dot:fmt(dot),liveSrc};
+}
+
+/* ==================== 5. LOBBY RENDERING ==================== */
+function renderTopBar(){
+  document.getElementById('curBar').innerHTML = `
+    <span class="cur-pill txt-cyan">💎 ${S.gems}</span>
+    <span class="cur-pill txt-gold">💰 ${S.gold}</span>
+    <span class="cur-pill txt-pur">🪙 ${S.dcoin}</span>
+    <span class="cur-pill txt-em">✨ ${S.xp} XP</span>
+  `;
+  document.getElementById('btnTestMode').style.display = S.testMode ? 'inline-flex' : 'none';
+}
+function renderTeamRail(){
+  const rail = document.getElementById('teamRail');
+  rail.innerHTML = S.team.map((uid,i)=>{
+    const u = uid ? UNIT_MAP[uid] : null;
+    const sv = uid ? S.owned[uid] : null;
+    return `<button type="button" class="team-slot ${u?'filled':''}" data-act="open-slot" data-idx="${i}" style="${u?'border-color:'+RARITY[u.r].color:''}">
+      <span class="slot-num">${i+1}</span>
+      ${i===0?'<span class="slot-crown">👑</span>':''}
+      ${u?`<div style="font-size:20px;line-height:1.1;">${u.ico}</div><div style="font-weight:800;font-size:11px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.name}</div><div style="font-size:10px;color:var(--gold);">Lv.${sv.lv} E${sv.e}</div>`:`<div style="color:var(--mut);font-size:18px;">＋</div><div style="color:var(--mut);font-size:10px;">空位</div>`}
+    </button>`;
+  }).join('');
+}
+
+function renderUnitTab(){
+  const u = UNIT_MAP[UI.selUnit] || UNITS[0];
+  const owned = !!S.owned[u.id];
+  const sv = S.owned[u.id] || makeUnitSave(1,0);
+  if(UI.igLv > u.lvs.length) UI.igLv = 1;
+  const st = calcLobbyBaseStats(u.id, UI.igLv);
+  const inTeam = S.team.includes(u.id);
+
+  // Col 1: All Unit list
+  const listHtml = UNITS.filter(x=>!S.prefs.filterOwned || S.owned[x.id]).map(x=>{
+    const o = S.owned[x.id];
+    return `<button type="button" class="u-row ${x.id===u.id?'sel':''} ${o?'':'locked'}" data-act="sel-unit" data-uid="${x.id}">
+      <span class="u-dot" style="background:${RARITY[x.r].color}"></span>
+      <span style="font-size:18px;">${x.ico}</span>
+      <div class="u-meta">
+        <div class="u-name">${x.name} ${x.impl?'<span class="tag-impl">★實裝</span>':''}</div>
+        <div class="u-sub"><span style="color:${RARITY[x.r].color}">${RARITY[x.r].name}</span>${o?`<span>Lv.${o.lv}/20</span><span class="txt-pur">E${o.e}</span>`:'<span>未擁有</span>'}</div>
+      </div>
+    </button>`;
+  }).join('');
+
+  // Col 2: 4 panels
+  const tr = sv.trait ? TRAIT_MAP[sv.trait] : null;
+  const refRow = (key,lbl,col)=>{
+    const r = sv.ref[key];
+    const pct = r ? Math.max(4,Math.min(100,((r.pct+5)/30)*100)) : 0;
+    return `<div class="ref-bar-row">
+      <span class="ref-lbl" style="color:${col}">${lbl}</span>
+      <div class="ref-track"><div class="ref-fill" style="width:${pct}%;background:${col}"></div></div>
+      <span class="grade-pill" style="color:${r?r.c:'#64748b'}">${r?r.g:'--'}</span>
+      <span style="width:44px;font-size:11px;text-align:right;font-weight:800;">${r?(r.v>0?'+':'')+r.v+'%':'0%'}</span>
+      <button type="button" class="btn-xs btn-gold" data-act="perf-ref" data-k="${key}" ${!owned?'disabled':''}>完美洗</button>
+    </div>`;
+  };
+
+  // E1-E6
+  const nextE = sv.e + 1;
+  const crysHave = S.crystals[u.r]||0;
+  const shardHave = S.shards[u.id]||0;
+
+  // Lv up
+  const nextLv = sv.lv + 1;
+  const req = nextLv<=20 ? LV_REQ[nextLv] : null;
+  let lvReqTxt = '已達最高等級 Lv.20';
+  if(req){
+    const parts = [`XP ${S.xp}/${req.xp}`];
+    if(req.mat) parts.push(`${u.mat} ${S.mats[u.mat]||0}/${req.mat}`);
+    if(req.st) parts.push(`${req.st} ${S.stones[req.st]||0}/${req.sc}`);
+    lvReqTxt = parts.join(' · ');
+  }
+
+  // Col 3: Showcase
+  const wpnObj = sv.wpn ? S.weapons.find(x=>x.id===sv.wpn) : null;
+  const eqHtml = [
+    `<button type="button" class="eq-slot ${wpnObj?'has':''}" data-act="open-equip-modal" data-slot="wpn" ${!owned?'disabled':''}>
+      <span style="font-size:16px;">${wpnObj?wpnObj.ico:'⚔️'}</span>
+      <span>${wpnObj?wpnObj.name:'武器'}</span>
+    </button>`
+  ].concat(EQ_SLOTS.map(sl=>{
+    const eq = sv.eq[sl.k] ? S.equips.find(x=>x.id===sv.eq[sl.k]) : null;
+    return `<button type="button" class="eq-slot ${eq?'has':''}" data-act="open-equip-modal" data-slot="${sl.k}" ${!owned?'disabled':''}>
+      <span style="font-size:16px;">${eq?eq.ico:sl.ico}</span>
+      <span>${eq?eq.setName+'+'+eq.lv:sl.l}</span>
+    </button>`;
+  })).join('');
+
+  const igBtns = u.lvs.map((r,i)=>`<button type="button" class="ig-lv-btn ${UI.igLv===i+1?'active':''}" data-act="sel-iglv" data-lv="${i+1}">${i+1}</button>`).join('');
+
+  document.getElementById('tabUnit').innerHTML = `
+  <div class="unit-grid">
+    <!-- COL 1 -->
+    <div class="card">
+      <div class="card-hd">
+        <span>All Unit (${Object.keys(S.owned).length}/18)</span>
+        <button type="button" class="btn-xs ${S.prefs.filterOwned?'btn-cyan':''}" data-act="toggle-owned">${S.prefs.filterOwned?'僅已擁有':'全部'}</button>
+      </div>
+      <div class="unit-list">${listHtml}</div>
+    </div>
+
+    <!-- COL 2 -->
+    <div class="col2-stack">
+      <div class="card">
+        <div class="card-hd">
+          <span>🎲 詞條</span>
+          <div class="row">
+            <span class="badge">訓練石: ${S.trainStone}</span>
+            <button type="button" class="btn-xs" data-act="open-trait-rates">機率</button>
+          </div>
+        </div>
+        <div class="between">
+          <div>${tr?`<span class="badge" style="border-color:${tr.c};color:${tr.c};font-size:13px;">${tr.name}</span> <span class="txt-mut" style="font-size:12px;">${tr.desc}</span>`:'<span class="txt-mut">尚未洗出詞條</span>'}</div>
+          <div class="row">
+            <button type="button" class="btn-xs" data-act="open-trait-target">目標:${S.prefs.traitTarget?TRAIT_MAP[S.prefs.traitTarget].name:'無'}</button>
+            <button type="button" class="btn-sm btn-cyan" data-act="roll-trait" data-hold="trait" ${!owned?'disabled':''}>Reroll (長按連抽)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>✨ 洗練</span>
+          <div class="row">
+            <span class="badge">洗練石: ${S.refStone}</span>
+            <span class="badge txt-gold">完美石: ${S.perfStone}</span>
+            <button type="button" class="btn-xs" data-act="open-ref-rates">機率</button>
+          </div>
+        </div>
+        ${refRow('atk','ATK','#f43f5e')}
+        ${refRow('spa','SPA','#38bdf8')}
+        ${refRow('rng','RNG','#fbbf24')}
+        <div class="between mt6">
+          <span class="txt-mut" style="font-size:11px;">長按自動連抽至 S+ 停手</span>
+          <button type="button" class="btn-sm btn-pur" data-act="roll-ref" data-hold="ref" ${!owned?'disabled':''}>Reroll 全部 (長按)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>🔮 命數！ (目前 E${sv.e}/6)</span>
+          <span class="badge">${RARITY[u.r].crys}: ${crysHave} · 碎片: ${shardHave}</span>
+        </div>
+        <div class="e-row">
+          ${[1,2,3,4,5,6].map(n=>`<button type="button" class="e-pill ${sv.e>=n?'unlocked':''} ${UI.selE===n?'sel':''}" data-act="sel-e" data-e="${n}">E${n}</button>`).join('')}
+        </div>
+        <div class="e-desc">${u.es[UI.selE-1]}</div>
+        <div class="between">
+          <span style="font-size:12px;" class="${crysHave>=1&&shardHave>=1?'txt-em':'txt-red'}">${sv.e>=6?'已滿命 E6':`突破 E${nextE} 需: ${RARITY[u.r].crys} ${crysHave}/1 + ${u.name}碎片 ${shardHave}/1`}</span>
+          <button type="button" class="btn-sm btn-pur" data-act="break-e" ${!owned||sv.e>=6?'disabled':''}>突破命數</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>⬆️ level up !</span>
+          <span class="txt-gold" style="font-size:12px;">ATK ×${Math.pow(1.1,sv.lv-1).toFixed(2)}</span>
+        </div>
+        <div class="lvl-bar-wrap">
+          <div class="lvl-bar-fill" style="width:${(sv.lv/20)*100}%"></div>
+          <div class="lvl-bar-txt">Lv.${sv.lv} / 20</div>
+        </div>
+        <div class="between mt6">
+          <span style="font-size:12px;color:#cbd5e1;">${lvReqTxt}</span>
+          <button type="button" class="btn-sm btn-gold" data-act="level-up" ${!owned||sv.lv>=20?'disabled':''}>升級 Level Up</button>
+        </div>
+      </div>
+
+      <button type="button" class="${inTeam?'btn-red':'btn-em'} w100" style="padding:11px;font-size:14px;" data-act="toggle-team" ${!owned?'disabled':''}>
+        ${inTeam?'✕ 移出隊伍 (已在隊伍)':'＋ 加入隊伍'}
+      </button>
+    </div>
+
+    <!-- COL 3 -->
+    <div class="card">
+      <div class="equip-top">${eqHtml}</div>
+      <div class="portrait-box" style="border-color:${RARITY[u.r].color}">
+        ${portraitSvg(u,78)}
+        <div style="font-size:18px;font-weight:900;margin-top:6px;">${u.name}</div>
+        <div class="row mt6" style="justify-content:center;">
+          <span class="badge" style="color:${RARITY[u.r].color};border-color:${RARITY[u.r].color}">${RARITY[u.r].name}</span>
+          <span class="badge">上限 ${u.lim}</span>
+          ${u.tags.map(t=>`<span class="badge">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="lvl-bar-wrap">
+        <div class="lvl-bar-fill" style="width:${(sv.lv/20)*100}%"></div>
+        <div class="lvl-bar-txt">Lvl ${sv.lv} / 20</div>
+      </div>
+      <div class="stat3">
+        <button type="button" class="stat-box s-atk" data-act="open-stat-detail">
+          <span class="stat-grade-float" style="color:${sv.ref.atk?sv.ref.atk.c:'#64748b'}">${sv.ref.atk?sv.ref.atk.g:'-'}</span>
+          <div style="font-size:11px;color:var(--red);font-weight:800;">ATK</div>
+          <div style="font-size:16px;font-weight:900;">${st.atk}</div>
+        </button>
+        <button type="button" class="stat-box s-spa" data-act="open-stat-detail">
+          <span class="stat-grade-float" style="color:${sv.ref.spa?sv.ref.spa.c:'#64748b'}">${sv.ref.spa?sv.ref.spa.g:'-'}</span>
+          <div style="font-size:11px;color:var(--cyan);font-weight:800;">SPA</div>
+          <div style="font-size:16px;font-weight:900;">${st.spa>0?st.spa+'s':'--'}</div>
+        </button>
+        <button type="button" class="stat-box s-rng" data-act="open-stat-detail">
+          <span class="stat-grade-float" style="color:${sv.ref.rng?sv.ref.rng.c:'#64748b'}">${sv.ref.rng?sv.ref.rng.g:'-'}</span>
+          <div style="font-size:11px;color:var(--gold);font-weight:800;">RNG</div>
+          <div style="font-size:16px;font-weight:900;">${st.rng>=900?'∞':st.rng}</div>
+        </button>
+      </div>
+      <div class="crit2">
+        <div class="crit-pill"><span>Crit cha</span><span>${st.cc}%</span></div>
+        <div class="crit-pill"><span>Crit dam</span><span>${st.cd}%</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--em);font-weight:800;margin-bottom:4px;">every level in game (費用 $${st.cost} · require: 培養 ≥ ${st.req} lvl)</div>
+      <div class="ig-lv-row">${igBtns}</div>
+      <button type="button" class="w100 btn-sm" data-act="toggle-drawer">${UI.drawerOpen?'[ ▲ ] 收起技能與機制詳情':'[ ▼ ] 被/主動技能與機制詳情'}</button>
+      ${UI.drawerOpen?`<div class="drawer-box">
+        <div><b class="txt-gold">實戰機制：</b>${u.kit}</div>
+        <div class="mt6"><b class="txt-pur">命數 E1-E6：</b><br>${u.es.join('<br>')}</div>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderGachaTab(){
+  document.getElementById('tabGacha').innerHTML = `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-hd"><span>🎰 V1 角色招募池</span><span class="badge txt-cyan">單抽 100💎 · 十連 900💎</span></div>
+      <p class="txt-mut" style="font-size:12px;">包含全部 18 位 V1 角色。重複抽到角色將自動轉化為對應角色碎片 ×1（用於 E1-E6 命數突破）。</p>
+      <div class="row mt10">
+        <button type="button" class="btn-cyan" data-act="gacha-unit" data-n="1">單抽 (100💎)</button>
+        <button type="button" class="btn-gold" data-act="gacha-unit" data-n="10">十連抽 (900💎)</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span>⚔️ 武器與裝備補給</span><span class="badge txt-gold">金幣抽取</span></div>
+      <p class="txt-mut" style="font-size:12px;">隨機獲得 5 種通用武器、7 種專屬武器，或 6 大套裝裝備（頭/手/腿/腳）。</p>
+      <div class="row mt10">
+        <button type="button" class="btn-em" data-act="gacha-wpn">抽武器 (300💰)</button>
+        <button type="button" class="btn-pur" data-act="gacha-eq">抽裝備 (250💰)</button>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-hd"><span>🎁 地下城寶箱開箱</span><span class="badge">含 0.999% 結晶(100抽保底) & 0.001% 黑石</span></div>
+      <div class="grid-3">
+        ${Object.entries(RARITY).map(([rk,rv])=>`
+          <div class="item-card">
+            <div class="between">
+              <b style="color:${rv.color}">${rv.box}</b>
+              <span class="badge">擁有: ${S.boxes[rk]||0}</span>
+            </div>
+            <div style="font-size:11px;color:var(--mut);">保底計數: ${S.boxPity[rk]||0}/100</div>
+            <div class="row">
+              <button type="button" class="btn-xs btn-cyan" data-act="open-box" data-rk="${rk}" data-n="1">開 1 個</button>
+              <button type="button" class="btn-xs btn-gold" data-act="open-box" data-rk="${rk}" data-n="10">開 10 個</button>
+              <button type="button" class="btn-xs" data-act="buy-box" data-rk="${rk}">買箱 (50🪙)</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderItemsTab(){
+  const sub = UI.itemSub;
+  let body = '';
+  if(sub==='weapons'){
+    body = S.weapons.length ? `<div class="grid-3">${S.weapons.map(w=>`
+      <div class="item-card">
+        <div class="between"><b>${w.ico} ${w.name} ${w.isExcl?'<span class="badge txt-gold">專武</span>':''}</b><span class="badge txt-cyan">品質 ${w.q}%</span></div>
+        ${w.owner?`<div style="font-size:11px;color:var(--gold);">專屬角色: ${UNIT_MAP[w.owner].name} (效果×1.25)</div>`:''}
+        <div style="font-size:12px;">${w.attrs.map((a,i)=>`<div class="between"><span>${a.l}: <b>+${a.val}%</b> <span class="txt-mut">[${a.min}~${a.max}]</span></span><button type="button" class="btn-xs" data-act="reroll-item" data-tp="w" data-id="${w.id}" data-ai="${i}">單洗(1洗練)</button></div>`).join('')}</div>
+        <div class="between mt6">
+          <span style="font-size:11px;color:var(--em);">${w.eqBy?'裝備於: '+UNIT_MAP[w.eqBy].name:'未裝備'}</span>
+          <button type="button" class="btn-xs btn-pur" data-act="reroll-item" data-tp="w" data-id="${w.id}" data-ai="-1">洗練全部(1洗練)</button>
+        </div>
+      </div>`).join('')}</div>` : '<div class="card txt-mut">尚未擁有武器，請至「抽」分頁獲取或輸入代碼 Cooker。</div>';
+  }else if(sub==='equips'){
+    body = S.equips.length ? `<div class="grid-3">${S.equips.map(eq=>{
+      const lvM = 1+(eq.lv-1)*0.08;
+      return `<div class="item-card">
+        <div class="between"><b>${eq.ico} ${eq.setName}·${eq.slotName} Lv.${eq.lv}/15</b><span class="badge txt-cyan">品質 ${eq.q}%</span></div>
+        <div style="font-size:12px;">${eq.attrs.map((a,i)=>`<div class="between"><span>${a.l}: <b>+${(a.val*lvM).toFixed(1)}%</b> <span class="txt-mut">[${a.min}~${a.max}]</span></span><button type="button" class="btn-xs" data-act="reroll-item" data-tp="e" data-id="${eq.id}" data-ai="${i}">單洗</button></div>`).join('')}</div>
+        <div class="between mt6">
+          <span style="font-size:11px;color:var(--em);">${eq.eqBy?'裝備於: '+UNIT_MAP[eq.eqBy].name:'未裝備'}</span>
+          <div class="row">
+            <button type="button" class="btn-xs btn-gold" data-act="upg-eq" data-id="${eq.id}" ${eq.lv>=15?'disabled':''}>強化(${eq.lv*120}💰)</button>
+            <button type="button" class="btn-xs btn-pur" data-act="reroll-item" data-tp="e" data-id="${eq.id}" data-ai="-1">全洗</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>` : '<div class="card txt-mut">尚未擁有裝備，請至「抽」分頁獲取。</div>';
+  }else{
+    body = `<div class="grid-2">
+      <div class="card"><div class="card-hd"><span>🧪 養成與突破素材</span></div>
+        <div class="row">${MAT_LIST.map(m=>`<span class="badge">${m}: ${S.mats[m]||0}</span>`).join('')}</div>
+        <div class="row mt10">${STONE_LIST.map(m=>`<span class="badge txt-gold">${m}: ${S.stones[m]||0}</span>`).join('')}</div>
+        <div class="row mt10"><span class="badge txt-cyan">訓練石: ${S.trainStone}</span><span class="badge txt-pur">洗練石: ${S.refStone}</span><span class="badge txt-gold">完美洗練石: ${S.perfStone}</span></div>
+      </div>
+      <div class="card"><div class="card-hd"><span>💎 稀有度結晶與角色碎片</span></div>
+        <div class="row">${Object.entries(RARITY).map(([k,v])=>`<span class="badge" style="color:${v.color}">${v.crys}: ${S.crystals[k]||0}</span>`).join('')}</div>
+        <div class="row mt10">${Object.entries(S.shards).filter(([,v])=>v>0).map(([k,v])=>`<span class="badge">${UNIT_MAP[k]?.name||k}碎片: ${v}</span>`).join('')||'<span class="txt-mut">暫無角色碎片</span>'}</div>
+      </div>
+    </div>`;
+  }
+  document.getElementById('tabItems').innerHTML = `
+    <div class="subtabs">
+      <button type="button" class="subtab ${sub==='weapons'?'active':''}" data-act="item-sub" data-sub="weapons">⚔️ 武器 (${S.weapons.length})</button>
+      <button type="button" class="subtab ${sub==='equips'?'active':''}" data-act="item-sub" data-sub="equips">🛡️ 裝備 (${S.equips.length})</button>
+      <button type="button" class="subtab ${sub==='mats'?'active':''}" data-act="item-sub" data-sub="mats">📦 素材與結晶</button>
+    </div>${body}`;
+}
+
+function routeSvg(path,col){
+  const pts = path.map(p=>`${(p[0]*180).toFixed(1)},${(p[1]*68).toFixed(1)}`).join(' ');
+  return `<svg width="180" height="68" viewBox="0 0 180 68" style="background:#09111f;border-radius:8px;border:1px solid var(--bd);display:block;">
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+    <circle cx="${path[0][0]*180}" cy="${path[0][1]*68}" r="4" fill="#ef4444"/>
+    <circle cx="${path[path.length-1][0]*180}" cy="${path[path.length-1][1]*68}" r="4" fill="#10b981"/>
+  </svg>`;
+}
+
+function renderStagesTab(){
+  const sub = UI.stageSub;
+  let body = '';
+  if(sub==='story'){
+    const w = WORLDS[UI.worldIdx];
+    body = `
+    <div class="row" style="margin-bottom:10px;">
+      ${WORLDS.map((x,i)=>`<button type="button" class="${i===UI.worldIdx?'btn-cyan':''}" data-act="sel-world" data-i="${i}">${x.name}</button>`).join('')}
+      <button type="button" class="btn-sm ${UI.diff==='easy'?'btn-em':''}" data-act="sel-diff" data-d="easy">簡單</button>
+      <button type="button" class="btn-sm ${UI.diff==='hard'?'btn-red':''}" data-act="sel-diff" data-d="hard">困難</button>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="between">
+        <div><b style="font-size:15px;color:${w.col}">${w.name}</b><div class="txt-mut" style="font-size:12px;">${w.desc}</div></div>
+        ${routeSvg(w.path,w.col)}
+      </div>
+    </div>
+    <div class="grid-3">
+      ${[1,2,3,4,5,6].map(n=>`
+        <div class="stage-card">
+          <div class="between"><b>${w.name} ${UI.worldIdx+1}-${n} (${UI.diff==='easy'?'簡單':'困難'})</b><span class="badge">${n===1&&UI.worldIdx===0?'15波 · 搶匪Boss':'15波'}</span></div>
+          <div style="font-size:11px;color:var(--mut);">獎勵: 💎${30+n*10} · 💰${120+n*40} · ✨${120+n*50}XP</div>
+          <button type="button" class="btn-gold btn-sm" data-act="start-battle" data-mode="story" data-w="${UI.worldIdx}" data-lv="${n}" data-diff="${UI.diff}">⚔️ 出擊</button>
+        </div>`).join('')}
+      <div class="stage-card">
+        <b>♾️ ${w.name} 無限模式</b>
+        <div style="font-size:11px;color:var(--mut);">波數無限遞增，依存活波數發放獎勵。</div>
+        <button type="button" class="btn-pur btn-sm" data-act="start-battle" data-mode="endless" data-w="${UI.worldIdx}" data-lv="1" data-diff="hard">⚔️ 挑戰無限</button>
+      </div>
+      <div class="stage-card">
+        <b>👑 ${w.name} 傳奇關卡</b>
+        <div style="font-size:11px;color:var(--mut);">高強度敵軍，掉落大量結晶與素材。</div>
+        <button type="button" class="btn-red btn-sm" data-act="start-battle" data-mode="legend" data-w="${UI.worldIdx}" data-lv="6" data-diff="hard">⚔️ 挑戰傳奇</button>
+      </div>
+    </div>`;
+  }else if(sub==='challenge'){
+    body = `<div class="grid-2">
+      <div class="stage-card"><b>📅 普通挑戰 · 每日簡單</b><div class="txt-mut" style="font-size:12px;">獎勵: 訓練石×3 · 洗練石×3 · 💎60</div><button type="button" class="btn-em btn-sm" data-act="start-battle" data-mode="chal" data-w="0" data-lv="2" data-diff="easy">出擊</button></div>
+      <div class="stage-card"><b>🔥 普通挑戰 · 每日困難</b><div class="txt-mut" style="font-size:12px;">獎勵: 訓練石×6 · 洗練石×6 · 💎100</div><button type="button" class="btn-gold btn-sm" data-act="start-battle" data-mode="chal" data-w="1" data-lv="4" data-diff="hard">出擊</button></div>
+      <div class="stage-card"><b>💀 普通挑戰 · 每周地獄</b><div class="txt-mut" style="font-size:12px;">獎勵: 完美洗練石×2 · 💎200</div><button type="button" class="btn-red btn-sm" data-act="start-battle" data-mode="chal" data-w="2" data-lv="6" data-diff="hard">出擊</button></div>
+      <div class="stage-card"><b>🔴 突破挑戰 · 力量紅石</b><div class="txt-mut" style="font-size:12px;">掉落: 紅石×2 · XP 600</div><button type="button" class="btn-red btn-sm" data-act="start-battle" data-mode="stone" data-st="紅石" data-w="0" data-lv="3" data-diff="hard">出擊</button></div>
+      <div class="stage-card"><b>🔵 突破挑戰 · 召喚物藍石</b><div class="txt-mut" style="font-size:12px;">掉落: 藍石×2 · XP 600</div><button type="button" class="btn-cyan btn-sm" data-act="start-battle" data-mode="stone" data-st="藍石" data-w="1" data-lv="3" data-diff="hard">出擊</button></div>
+      <div class="stage-card"><b>🟢 突破挑戰 · 持續傷害綠石</b><div class="txt-mut" style="font-size:12px;">掉落: 綠石×2 · XP 600</div><button type="button" class="btn-em btn-sm" data-act="start-battle" data-mode="stone" data-st="綠石" data-w="2" data-lv="3" data-diff="hard">出擊</button></div>
+    </div>`;
+  }else{
+    body = `<div class="card">
+      <div class="card-hd"><span>🏰 無盡地下城 (1.15^波數 強化)</span><span class="badge txt-pur">地下幣: ${S.dcoin}🪙</span></div>
+      <p class="txt-mut" style="font-size:12px;">每通過數波將彈出「地下城抉擇卡」（戰爭卡 / Boss卡 / 奇遇），並依波數掉落大量地下幣與各級地下城寶箱！</p>
+      <button type="button" class="btn-pur" data-act="start-battle" data-mode="dungeon" data-w="2" data-lv="1" data-diff="hard">⚔️ 進入地下城</button>
+    </div>`;
+  }
+  document.getElementById('tabStages').innerHTML = `
+    <div class="subtabs">
+      <button type="button" class="subtab ${sub==='story'?'active':''}" data-act="stage-sub" data-sub="story">🗺️ 劇情與世界</button>
+      <button type="button" class="subtab ${sub==='challenge'?'active':''}" data-act="stage-sub" data-sub="challenge">🏆 挑戰關卡</button>
+      <button type="button" class="subtab ${sub==='dungeon'?'active':''}" data-act="stage-sub" data-sub="dungeon">🏰 地下城</button>
+    </div>${body}`;
+}
+
+function renderLobby(){
+  renderTopBar();
+  renderTeamRail();
+  document.querySelectorAll('.rail-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===UI.tab));
+  document.querySelectorAll('.tab-sec').forEach(s=>s.classList.toggle('active',s.id==='tab'+UI.tab));
+  if(UI.tab==='Unit') renderUnitTab();
+  else if(UI.tab==='Gacha') renderGachaTab();
+  else if(UI.tab==='Items') renderItemsTab();
+  else if(UI.tab==='Stages') renderStagesTab();
+}
+
+/* ==================== 6. BATTLE ENGINE ==================== */
+let BTL = null;
+let btlRaf = null;
+let lastFrameT = 0;
+
+function startBattle(cfg){
+  const teamIds = S.team.filter(Boolean);
+  if(teamIds.length===0){toast('請先在右側隊伍欄配置至少 1 名角色！');return;}
+  const w = WORLDS[cfg.w] || WORLDS[0];
+  BTL = {
+    cfg, world:w,
+    wave:1, maxWaves:(cfg.mode==='endless'||cfg.mode==='dungeon')?999:15,
+    cash:250, hp:100, maxHp:100, time:0, speed:1, paused:false, over:false,
+    towers:[], enemies:[], projs:[], puddles:[], vfx:[],
+    selTeamIdx:-1, selTowerId:null, hoverX:0, hoverY:0,
+    spawnQ:[], spawnT:0, waveCleared:false, waveDelay:2.5,
+    pxUnit:9, wPx:800, hPx:500, seq:1,
+    cardAtk:0, cardSpa:0, totalDmg:0, kills:0, showStatDetail:false,
+    cheatOpen:false, cheatInfCash:false, cheatGod:false
+  };
+  document.getElementById('screenLobby').classList.remove('active');
+  document.getElementById('screenBattle').classList.add('active');
+  document.getElementById('endOverlay').classList.remove('open');
+  document.getElementById('hudBackBtn').style.display='inline-flex';
+  const cw = document.getElementById('battleCheatWrap');
+  const cp = document.getElementById('battleCheatPanel');
+  if(cw) cw.classList.toggle('show', !!S.testMode);
+  if(cp) cp.classList.remove('open');
+  syncCheatButtons();
+  document.getElementById('hudStageName').textContent =
+    cfg.mode==='dungeon'?'🏰 地下城':cfg.mode==='endless'?`♾️ ${w.name} 無限`:`${w.name} ${cfg.w+1}-${cfg.lv}`;
+  resizeBattleCanvas();
+  buildBattleDock();
+  spawnWave(1);
+  renderBattleInspector();
+  updateBattleHud();
+  lastFrameT = performance.now();
+  if(btlRaf) cancelAnimationFrame(btlRaf);
+  btlRaf = requestAnimationFrame(battleLoop);
+}
+
+function resizeBattleCanvas(){
+  if(!BTL) return;
+  const wrap = document.getElementById('canvasWrap');
+  const cv = document.getElementById('battleCanvas');
+  const r = wrap.getBoundingClientRect();
+  BTL.wPx = Math.max(320, Math.floor(r.width));
+  BTL.hPx = Math.max(240, Math.floor(r.height));
+  cv.width = BTL.wPx; cv.height = BTL.hPx;
+  BTL.pxUnit = Math.max(6, Math.min(12, BTL.wPx / 95));
+}
+
+function pathPts(){
+  return BTL.world.path.map(p=>({x:p[0]*BTL.wPx, y:p[1]*BTL.hPx}));
+}
+
+function spawnWave(wNum){
+  BTL.wave = wNum;
+  BTL.spawnQ = [];
+  BTL.waveCleared = false;
+  const isCity11 = (BTL.cfg.mode==='story' && BTL.cfg.w===0 && BTL.cfg.lv===1);
+  const diffM = BTL.cfg.diff==='hard' ? 1.65 : 1;
+  const scale = BTL.cfg.mode==='dungeon' ? Math.pow(1.15, wNum-1) : (1 + (wNum-1)*0.28 + (BTL.cfg.lv-1)*0.35) * diffM;
+
+  if(isCity11){
+    if(wNum<15){
+      const cnt = 5 + wNum;
+      for(let i=0;i<cnt;i++){
+        if(wNum>=6 && i%4===0) BTL.spawnQ.push({name:'狗',hp:55*scale,spd:88,arm:0,air:false,boss:false,col:'#a16207',r:10,cash:16});
+        else if(wNum>=3 && i%3===0) BTL.spawnQ.push({name:'打手',hp:110*scale,spd:46,arm:15,air:false,boss:false,col:'#475569',r:14,cash:22});
+        else BTL.spawnQ.push({name:'無腦怪物',hp:70*scale,spd:56,arm:0,air:false,boss:false,col:'#65a30d',r:12,cash:14});
+      }
+    }else{
+      for(let i=0;i<6;i++) BTL.spawnQ.push({name:'打手',hp:140*scale,spd:48,arm:18,air:false,boss:false,col:'#475569',r:14,cash:25});
+      BTL.spawnQ.push({name:'搶匪 Boss',hp:1800*diffM,spd:36,arm:25,air:false,boss:true,skill:'stun',skillCd:10,col:'#dc2626',r:22,cash:200});
+    }
+  }else{
+    const cnt = 6 + Math.min(20, wNum);
+    for(let i=0;i<cnt;i++){
+      const air = (wNum>=4 && i%5===0);
+      BTL.spawnQ.push({
+        name:air?'無人機':'突襲兵',hp:(air?75:95)*scale,spd:air?72:56,arm:air?0:12,air,boss:false,
+        col:air?'#0284c7':'#64748b',r:air?11:13,cash:18
+      });
+    }
+    if(wNum%5===0){
+      BTL.spawnQ.push({name:'戰術首領',hp:1100*scale,spd:35,arm:25,air:false,boss:true,skill:'stun',skillCd:10,col:'#be123c',r:22,cash:180});
+    }
+  }
+  BTL.spawnT = 0.3;
+  updateBattleHud();
+}
+
+function buildBattleDock(){
+  const dock = document.getElementById('btlDock');
+  dock.innerHTML = S.team.map((uid,i)=>{
+    if(!uid) return `<div class="dock-slot" style="opacity:.35;">[${i+1}] 空位</div>`;
+    const u = UNIT_MAP[uid];
+    const cost = u.lvs[0].c;
+    return `<button type="button" class="dock-slot" data-act="btl-sel-dock" data-idx="${i}">
+      <div style="font-size:18px;">${u.ico}</div>
+      <div style="font-weight:800;">[${i+1}] ${u.name}</div>
+      <div class="txt-gold">$${cost}</div>
+    </button>`;
+  }).join('');
+}
+
+function updateBattleHud(){
+  if(!BTL) return;
+  document.getElementById('hudWave').textContent = BTL.maxWaves>100 ? `${BTL.wave}` : `${BTL.wave}/${BTL.maxWaves}`;
+  document.getElementById('hudCash').textContent = Math.floor(BTL.cash).toLocaleString();
+  const cLive = document.getElementById('cheatCashLive');
+  if(cLive) cLive.textContent = Math.floor(BTL.cash).toLocaleString();
+  document.getElementById('hudHp').textContent = `${Math.max(0,Math.ceil(BTL.hp))}/${BTL.maxHp}`;
+  const m = String(Math.floor(BTL.time/60)).padStart(2,'0');
+  const s = String(Math.floor(BTL.time%60)).padStart(2,'0');
+  document.getElementById('hudTime').textContent = `${m}:${s}`;
+  document.getElementById('hudSpeedBtn').textContent = `${BTL.speed}×`;
+  document.getElementById('hudPauseBtn').textContent = BTL.paused ? '▶ 繼續' : '⏸ 暫停';
+  // Update floating active skill bar
+  const bar = document.getElementById('btlSkillBar');
+  const afs = BTL.towers.filter(t=>t.uid==='airforce' && t.igLv>=4);
+  if(afs.length===0){bar.innerHTML='';return;}
+  bar.innerHTML = afs.map(t=>{
+    const ready = t.skillCd<=0;
+    return `<button type="button" class="btn-sm ${ready?'btn-gold':'btn-cyan'}" data-act="btl-airstrike" data-tid="${t.id}" ${ready?'':'disabled'}>
+      ✈️ 戰術空襲 ${ready?'就緒':Math.ceil(t.skillCd)+'s'}
+    </button>`;
+  }).join('');
+}
+
+function syncCheatButtons(){
+  if(!BTL) return;
+  const infBtn = document.getElementById('btnCheatInfCash');
+  const godBtn = document.getElementById('btnCheatGod');
+  if(infBtn){
+    infBtn.textContent = `♾️ 無限金幣: ${BTL.cheatInfCash?'開':'關'}`;
+    infBtn.classList.toggle('btn-em', BTL.cheatInfCash);
+  }
+  if(godBtn){
+    godBtn.textContent = `🛡️ 基地無敵: ${BTL.cheatGod?'開':'關'}`;
+    godBtn.classList.toggle('btn-em', BTL.cheatGod);
+  }
+}
+
+function renderBattleInspector(){
+  const pan = document.getElementById('btlInspector');
+  if(!BTL) return;
+  const t = BTL.towers.find(x=>x.id===BTL.selTowerId);
+  if(!t){
+    pan.innerHTML = `<div class="card-hd"><span>戰術指揮面板</span></div>
+      <div class="txt-mut" style="font-size:12px;">點擊下方隊伍欄 [1]-[6] 選擇單位，再點擊地圖空地放置。<br><br>點擊已放置的單位可升級、出售、切換目標優先與檢視詳細加成來源。</div>
+      <div class="card mt10"><div style="font-size:12px;">擊殺數: <b>${BTL.kills}</b><br>總輸出: <b>${Math.round(BTL.totalDmg)}</b></div></div>`;
+    return;
+  }
+  const u = UNIT_MAP[t.uid];
+  const live = calcBattleLiveStats(t, BTL);
+  const nextRow = u.lvs[t.igLv] || null;
+  const reqOk = !nextRow || (S.owned[t.uid].lv >= (nextRow.req||1));
+  const prios = ['最前','最強','最近'];
+  pan.innerHTML = `
+    <div class="between">
+      <b>${u.ico} ${u.name} (戰場 Lv.${t.igLv}/${u.lvs.length})</b>
+      <span class="badge txt-pur">E${t.e}</span>
+    </div>
+    <div class="stat3">
+      <div class="stat-box s-atk"><div style="font-size:10px;color:var(--red);">ATK</div><b>${live.atk}</b></div>
+      <div class="stat-box s-spa"><div style="font-size:10px;color:var(--cyan);">SPA</div><b>${live.spa>0?live.spa+'s':'--'}</b></div>
+      <div class="stat-box s-rng"><div style="font-size:10px;color:var(--gold);">RNG</div><b>${live.rng>=900?'∞':live.rng}</b></div>
+    </div>
+    <div style="font-size:12px;" class="between"><span>暴率: <b>${live.cc}%</b></span><span>暴傷: <b>${live.cd}%</b></span><span>破甲: <b>${live.pen}%</b></span></div>
+    <div class="row">
+      <button type="button" class="btn-sm btn-gold" style="flex:1;" data-act="btl-upg" data-tid="${t.id}" ${!nextRow||!reqOk||BTL.cash<nextRow.c?'disabled':''}>
+        ${!nextRow?'已滿級':!reqOk?`需大廳Lv.${nextRow.req}`:`升級 $${nextRow.c}`}
+      </button>
+      <button type="button" class="btn-sm btn-red" data-act="btl-sell" data-tid="${t.id}">出售 $${Math.round(t.spent*0.65)}</button>
+    </div>
+    <div class="between">
+      <span style="font-size:12px;">目標優先:</span>
+      <button type="button" class="btn-xs" data-act="btl-prio" data-tid="${t.id}">${prios[t.prio]}</button>
+    </div>
+    ${t.uid==='airforce'&&t.igLv>=4?`<button type="button" class="btn-sm btn-gold w100" data-act="btl-airstrike" data-tid="${t.id}" ${t.skillCd>0?'disabled':''}>✈️ 戰術空襲 (${t.skillCd>0?Math.ceil(t.skillCd)+'s':'就緒'})</button>`:''}
+    <button type="button" class="btn-xs w100" data-act="btl-toggle-detail">詳細加成來源 ${BTL.showStatDetail?'▲':'▼'}</button>
+    ${BTL.showStatDetail?`<div class="drawer-box" style="font-size:11px;">
+      <b class="txt-cyan">【基礎面板（大廳養成已內化）】</b><br>
+      ${t.lobbyBase.src.join('<br>')||'預設基礎數值'}
+      <div class="mt6"><b class="txt-gold">【戰場即時加成（僅計局內）】</b><br>
+      ${live.liveSrc.length?live.liveSrc.join('<br>'):'目前無局內動態增益'}</div>
+    </div>`:''}
+    <div style="font-size:11px;color:var(--mut);">累計傷害: ${Math.round(t.dmg)}</div>
+  `;
+}
+
+/* COMBAT HELPERS */
+function dealDamage(t, e, rawDmg, opts={}){
+  if(!e || e.hp<=0) return 0;
+  const live = calcBattleLiveStats(t, BTL);
+  let dmg = rawDmg;
+  // Armor
+  const effArm = Math.max(0, e.arm * (1 - (opts.pen!=null?opts.pen:live.pen)/100));
+  if(!opts.trueDmg) dmg *= (1 - effArm/100);
+  // Vulnerabilities
+  if(e.vuln>0) dmg *= (1 + e.vuln/100);
+  if(BTL.towers.some(x=>x.uid==='catrare' && x.e>=1)) dmg *= 1.1;
+  if(e.bounty){
+    if(BTL.towers.some(x=>x.uid==='assassin' && x.e>=1)) dmg *= 1.1;
+    if(t.uid==='assassin' && t.e>=4) dmg *= 1.5;
+  }
+  if(opts.isFire){
+    for(const r of BTL.towers){
+      if(r.uid==='rocket' && r.igLv>=6){
+        const domR = r.lobbyBase.rng * BTL.pxUnit * (r.e>=2?0.5:0.25);
+        if(Math.hypot(e.x-r.x,e.y-r.y)<=domR){dmg*=1.2;break;}
+      }
+    }
+  }
+  if(opts.isDot){
+    dmg *= (1 + live.dot/100);
+    if(e.dotVuln>0) dmg *= (1 + e.dotVuln/100);
+  }
+  // Crit
+  let isCrit = false, overCrit = false;
+  if(!opts.noCrit){
+    const cc = (opts.cc!=null?opts.cc:live.cc);
+    const cd = (opts.cd!=null?opts.cd:live.cd);
+    if(Math.random()*100 < cc){
+      isCrit = true;
+      dmg *= (cd/100);
+      if(t.uid==='gunner' && t.igLv>=5 && cc>=100){dmg*=1.5;overCrit=true;}
+      if(t.uid==='gunner' && t.e>=2) e.stunT = Math.max(e.stunT, 0.075);
+    }
+  }
+  e.hp -= dmg;
+  t.dmg += dmg;
+  BTL.totalDmg += dmg;
+  if(overCrit) BTL.vfx.push({tp:'ring',x:e.x,y:e.y,r:18,col:'#fbbf24',t:0.28,maxT:0.28});
+
+  // Catrare mark trigger (non-DoT ally attacks)
+  if(!opts.isDot && e.catMark && e.hp>0){
+    const cat = BTL.towers.find(x=>x.id===e.catMark.tid);
+    if(cat){
+      e.catMark.stacks++;
+      const cap = cat.igLv>=9 ? 2 : 3;
+      if(e.catMark.stacks >= cap){
+        e.catMark = null;
+        const cLive = calcBattleLiveStats(cat, BTL);
+        BTL.vfx.push({tp:'beam',x1:cat.x,y1:cat.y,x2:e.x,y2:e.y,col:'#f472b6',t:0.22,maxT:0.22});
+        BTL.vfx.push({tp:'txt',x:e.x,y:e.y-16,txt:'🐾追擊!',col:'#f472b6',t:0.5,maxT:0.5});
+        dealDamage(cat, e, cLive.atk, {isDot:false});
+        if(cat.igLv>=4) cat.catCritStack++;
+        if(cat.e>=4) cat.cd = 0;
+        if(cat.partnerId){
+          const h = BTL.towers.find(x=>x.id===cat.partnerId);
+          if(h) h.cd /= 1.5;
+        }
+      }
+    }
+  }
+
+  if(e.hp<=0 && !e.dead){
+    e.dead = true;
+    BTL.kills++;
+    let c = e.cash;
+    if(e.bounty) c += Math.round((30 + BTL.wave*8) * (e.bountyLv>=10?0.25:0.2));
+    BTL.cash += c;
+  }
+  return dmg;
+}
+
+function triggerAirstrike(tid){
+  const t = BTL.towers.find(x=>x.id===tid);
+  if(!t || t.skillCd>0 || BTL.enemies.length===0) return;
+  let target = BTL.enemies[0];
+  for(const e of BTL.enemies) if(e.hp>target.hp) target=e;
+  let maxAtk = 50;
+  for(const o of BTL.towers){const l=calcBattleLiveStats(o,BTL);if(l.atk>maxAtk) maxAtk=l.atk;}
+  const mult = t.e>=6 ? 20 : 10;
+  const dmg = maxAtk * mult;
+  const rad = 20 * BTL.pxUnit;
+  for(const e of BTL.enemies){
+    if(Math.hypot(e.x-target.x,e.y-target.y)<=rad) dealDamage(t, e, dmg, {pen:50});
+  }
+  t.skillCd = t.e>=6 ? 240 : 300;
+  BTL.vfx.push({tp:'ring',x:target.x,y:target.y,r:rad,col:'#f97316',t:0.55,maxT:0.55});
+  BTL.vfx.push({tp:'txt',x:target.x,y:target.y-24,txt:'✈️ 戰術空襲!',col:'#fbbf24',t:1.0,maxT:1.0});
+  toast('✈️ 戰術空襲命中！');
+  updateBattleHud();
+  renderBattleInspector();
+}
+
+function stepBattle(dt){
+  if(!BTL || BTL.paused || BTL.over) return;
+  if(BTL.cheatInfCash) BTL.cash = 999999999;
+  if(BTL.cheatGod) BTL.hp = BTL.maxHp;
+  BTL.time += dt;
+  const pts = pathPts();
+
+  // Spawning
+  if(BTL.spawnQ.length>0){
+    BTL.spawnT -= dt;
+    if(BTL.spawnT<=0){
+      const sp = BTL.spawnQ.shift();
+      const e = {
+        id:++BTL.seq, name:sp.name, hp:sp.hp, maxHp:sp.hp, spd:sp.spd, arm:sp.arm, air:sp.air, boss:sp.boss,
+        col:sp.col, r:sp.r, cash:sp.cash, x:pts[0].x, y:pts[0].y, seg:0, prog:0,
+        stunT:0, slowT:0, slowAmt:0, vuln:0, vulnStacks:0, dots:[], catMark:null, bounty:false, bountyLv:0,
+        skill:sp.skill||null, skillT:sp.skillCd||10, silenced:false, dotVuln:0, dead:false
+      };
+      // Assassin bounty passive
+      for(const a of BTL.towers){
+        if(a.uid==='assassin' && a.igLv>=5){
+          const ch = a.igLv>=10 ? 1/3 : 1/5;
+          if((e.boss && a.e>=2) || Math.random()<ch){e.bounty=true;e.bountyLv=a.igLv;break;}
+        }
+      }
+      BTL.enemies.push(e);
+      BTL.spawnT = sp.boss ? 1.5 : 0.75;
+    }
+  }
+
+  // Partner link check (Catrare <-> Hunter)
+  const cats = BTL.towers.filter(x=>x.uid==='catrare');
+  const hunters = BTL.towers.filter(x=>x.uid==='hunter');
+  cats.forEach((c,i)=>{
+    const h = hunters[i];
+    if(h){c.partnerId=h.id;h.partnerId=c.id;}else{c.partnerId=null;}
+  });
+
+  // Update Enemies
+  for(let i=BTL.enemies.length-1;i>=0;i--){
+    const e = BTL.enemies[i];
+    if(e.dead || e.hp<=0){BTL.enemies.splice(i,1);continue;}
+    // Air Force E4 Jamming check
+    e.silenced = false;
+    for(const af of BTL.towers){
+      if(af.uid==='airforce' && af.e>=4 && Math.hypot(e.x-af.x,e.y-af.y)<=af.lobbyBase.rng*BTL.pxUnit){e.silenced=true;break;}
+    }
+    // Boss Stun skill (搶匪)
+    if(e.skill==='stun'){
+      e.skillT -= dt;
+      if(e.skillT<=0){
+        e.skillT = 10;
+        if(!e.silenced){
+          let nearest=null, bd=1e9;
+          for(const tw of BTL.towers){const d=Math.hypot(tw.x-e.x,tw.y-e.y);if(d<bd){bd=d;nearest=tw;}}
+          if(nearest){nearest.stunT=2.5;BTL.vfx.push({tp:'txt',x:nearest.x,y:nearest.y-20,txt:'💫被搶匪暈眩!',col:'#f43f5e',t:1,maxT:1});}
+        }else{
+          BTL.vfx.push({tp:'txt',x:e.x,y:e.y-22,txt:'🔇技能被干擾!',col:'#38bdf8',t:0.9,maxT:0.9});
+        }
+      }
+    }
+    // DoTs
+    e.dotVuln = 0;
+    for(let j=e.dots.length-1;j>=0;j--){
+      const d = e.dots[j];
+      d.t -= dt; d.tick -= dt;
+      if(d.dotVuln) e.dotVuln += d.dotVuln;
+      if(d.tick<=0){
+        d.tick = 1;
+        const srcT = BTL.towers.find(x=>x.id===d.tid);
+        if(srcT){
+          dealDamage(srcT, e, d.dps, {isDot:true,noCrit:d.noCrit,isFire:d.isFire});
+          if(srcT.uid==='rocket' && srcT.e>=4 && !srcT.rage){srcT.energy=Math.min(100,srcT.energy+1);if(srcT.energy>=100) srcT.rage=true;}
+        }
+      }
+      if(d.t<=0) e.dots.splice(j,1);
+    }
+    if(e.hp<=0){BTL.enemies.splice(i,1);continue;}
+
+    // Movement
+    if(e.stunT>0){e.stunT-=dt;continue;}
+    let sp = e.spd;
+    if(e.slowT>0){e.slowT-=dt;sp*=(1-e.slowAmt);}
+    const target = pts[e.seg+1];
+    if(!target){
+      if(!BTL.cheatGod) BTL.hp -= e.boss ? 25 : 8;
+      BTL.enemies.splice(i,1);
+      if(BTL.hp<=0){endBattle(false);return;}
+      continue;
+    }
+    const dx = target.x - e.x, dy = target.y - e.y;
+    const dist = Math.hypot(dx,dy);
+    const step = sp * dt;
+    if(dist<=step){e.x=target.x;e.y=target.y;e.seg++;e.prog+=dist;}
+    else{e.x+=dx/dist*step;e.y+=dy/dist*step;e.prog+=step;}
+  }
+
+  // Update Fire Puddles (Rocket)
+  for(let i=BTL.puddles.length-1;i>=0;i--){
+    const p = BTL.puddles[i];
+    p.t -= dt; p.tick -= dt;
+    if(p.tick<=0){
+      p.tick = 1;
+      const srcT = BTL.towers.find(x=>x.id===p.tid);
+      if(srcT){
+        for(const e of BTL.enemies){
+          if(!e.air && Math.hypot(e.x-p.x,e.y-p.y)<=p.r){
+            dealDamage(srcT, e, p.dps, {isDot:true,noCrit:true,isFire:true});
+            if(srcT.e>=4 && !srcT.rage){srcT.energy=Math.min(100,srcT.energy+1);if(srcT.energy>=100) srcT.rage=true;}
+            if(srcT.igLv>=4){
+              const burnCnt = e.dots.filter(d=>d.tp==='burn').length;
+              if(burnCnt<3){
+                const frac = srcT.igLv>=6?1/5:srcT.igLv===5?1/6:1/7;
+                e.dots.push({tp:'burn',tid:srcT.id,dps:calcBattleLiveStats(srcT,BTL).atk*frac,t:srcT.igLv>=6?5:4,tick:0.8,noCrit:true,isFire:true});
+              }
+            }
+          }
+        }
+      }
+    }
+    if(p.t<=0) BTL.puddles.splice(i,1);
+  }
+
+  // Update Towers
+  for(const t of BTL.towers){
+    if(t.stunT>0){t.stunT-=dt;continue;}
+    if(t.skillCd>0) t.skillCd=Math.max(0,t.skillCd-dt);
+    if(t.sniperBuffT>0){t.sniperBuffT-=dt;if(t.sniperBuffT<=0) t.sniperStack=0;}
+    if(t.swordBuffT>0){t.swordBuffT-=dt;if(t.swordBuffT<=0) t.swordRngStack=0;}
+    if(t.uid==='rocket' && t.rage){t.energy-=dt;if(t.energy<=0){t.energy=0;t.rage=false;}}
+    if(t.uid==='airforce'){
+      t.afCycle-=dt;if(t.afCycle<=0){t.afCycle=30;t.afAtkBuffT=19+t.igLv;}
+      if(t.afAtkBuffT>0) t.afAtkBuffT-=dt;
+      if(t.e>=2){t.afSpaCycle-=dt;if(t.afSpaCycle<=0){t.afSpaCycle=60;t.afSpaBuffT=40;}if(t.afSpaBuffT>0) t.afSpaBuffT-=dt;}
+    }
+
+    const live = calcBattleLiveStats(t, BTL);
+    const rngPx = live.rng>=900 ? 9999 : live.rng * BTL.pxUnit;
+
+    // Catrare auto-mark
+    if(t.uid==='catrare'){
+      const hasMarked = BTL.enemies.some(e=>e.catMark && e.catMark.tid===t.id);
+      if(!hasMarked){
+        const cands = BTL.enemies.filter(e=>Math.hypot(e.x-t.x,e.y-t.y)<=rngPx);
+        if(cands.length>0){
+          cands.sort((a,b)=>b.prog-a.prog);
+          cands[0].catMark = {tid:t.id, stacks:t.e>=1?t.savedCatStacks:0};
+        }
+      }
+    }
+
+    // Gunner burst queue
+    if(t.burstQ && t.burstQ.length>0){
+      t.burstT -= dt;
+      if(t.burstT<=0){
+        const shot = t.burstQ.shift();
+        t.burstT = 0.08;
+        const tgt = pickTarget(t, rngPx);
+        if(tgt){
+          const extraCc = t.igLv>=8 ? shot.idx*10 : 0;
+          const extraCd = t.igLv>=8 ? shot.idx*20 : 0;
+          dealDamage(t, tgt, live.atk, {cc:live.cc+extraCc, cd:live.cd+extraCd});
+          BTL.vfx.push({tp:'beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,col:shot.ice?'#38bdf8':'#fde047',t:0.12,maxT:0.12});
+          if(shot.ice){tgt.slowT=1;tgt.slowAmt=0.05;t.cd=Math.max(0.05,t.cd-0.4);}
+        }
+      }
+    }
+
+    if(live.spa<=0) continue;
+    t.cd -= dt;
+    if(t.cd>0) continue;
+    const tgt = pickTarget(t, rngPx);
+    if(!tgt) continue;
+    t.cd = live.spa;
+    t.ang = Math.atan2(tgt.y-t.y, tgt.x-t.x);
+
+    // Execute unit-specific attack
+    if(t.uid==='gunner'){
+      let cnt = t.igLv>=8?6:t.igLv>=6?5:1;
+      if(t.e>=1) cnt += 2;
+      t.atkCnt = (t.atkCnt||0)+1;
+      t.burstQ = [];
+      for(let k=0;k<cnt;k++) t.burstQ.push({idx:k,ice:false});
+      if(t.e>=4 && t.atkCnt%2===0){t.burstQ.push({idx:cnt,ice:true},{idx:cnt+1,ice:true});}
+      t.burstT = 0;
+    }else if(t.uid==='sniper'){
+      fireSniper(t, tgt, live, 0);
+      if(t.e>=6){fireSniper(t, tgt, live, 0.26);fireSniper(t, tgt, live, -0.26);}
+      if(t.e>=4){t.sniperStack=Math.min(10,(t.sniperStack||0)+1);t.sniperBuffT=10;}
+    }else if(t.uid==='swordsman'){
+      const fanDeg = t.igLv>=8?180:t.igLv>=5?165:135;
+      const halfRad = (fanDeg/2)*Math.PI/180;
+      let hitCnt = 0;
+      for(const e of BTL.enemies){
+        if(e.air) continue;
+        const d = Math.hypot(e.x-t.x,e.y-t.y);
+        if(d>rngPx) continue;
+        let diff = Math.abs(Math.atan2(e.y-t.y,e.x-t.x) - t.ang);
+        if(diff>Math.PI) diff=2*Math.PI-diff;
+        if(diff<=halfRad){
+          hitCnt++;
+          const sweet = t.e>=1 ? (diff<=37.5*Math.PI/180 ? 1.75 : 1) : (diff<=0.18 ? 1.5 : 1);
+          dealDamage(t, e, live.atk*sweet);
+          const vVal = t.igLv>=8?20:t.igLv>=7?15:t.igLv>=5?10:5;
+          const maxV = t.e>=4?2:1;
+          if(vVal > e.vuln) e.vuln = vVal;
+          else if(e.vulnStacks<maxV){e.vulnStacks++;e.vuln=Math.min(vVal*maxV, e.vuln+vVal);}
+        }
+      }
+      BTL.vfx.push({tp:'fan',x:t.x,y:t.y,r:rngPx,a:t.ang,half:halfRad,col:'#fbbf24',t:0.22,maxT:0.22});
+      if(t.e>=2){t.swordRngStack=Math.min(7,(t.swordRngStack||0)+1);t.swordBuffT=15;}
+      if(t.e>=6 && hitCnt>=10){t.cd=0;BTL.vfx.push({tp:'txt',x:t.x,y:t.y-20,txt:'⚡連斬重置!',col:'#fbbf24',t:0.7,maxT:0.7});}
+    }else if(t.uid==='rocket'){
+      rocketImpact(t, tgt.x, tgt.y, live.atk, 5*BTL.pxUnit, true);
+      if(t.igLv>=4){
+        rocketImpact(t, tgt.x+24, tgt.y-18, live.atk/3, 3.5*BTL.pxUnit, t.e>=1, true);
+        rocketImpact(t, tgt.x-24, tgt.y+18, live.atk/3, 3.5*BTL.pxUnit, t.e>=1, true);
+      }
+      if(t.e>=4 && !t.rage){t.energy=Math.min(100,(t.energy||0)+1);if(t.energy>=100) t.rage=true;}
+    }else if(t.uid==='assassin'){
+      const shurikens = t.igLv>=10?3:t.igLv>=5?2:1;
+      for(let s=0;s<shurikens;s++){
+        const hits = BTL.enemies.filter(e=>Math.hypot(e.x-tgt.x,e.y-tgt.y)<=42).slice(0,3);
+        for(const e of hits){
+          dealDamage(t, e, live.atk);
+          const cap = t.e>=6?9:t.igLv>=10?7:t.igLv>=5?5:1;
+          const cur = e.dots.filter(d=>d.tp==='asn_bleed').length;
+          if(cur<cap){
+            const frac = t.igLv>=10?0.5:1/3;
+            const dur = t.igLv>=5 ? (t.e>=2?5:3) : 2;
+            e.dots.push({tp:'asn_bleed',tid:t.id,dps:live.atk*frac,t:dur,tick:1,noCrit:false,dotVuln:t.e>=6?1.5:0});
+          }
+        }
+      }
+      BTL.vfx.push({tp:'beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,col:'#c084fc',t:0.18,maxT:0.18});
+    }else if(t.uid==='catrare'){
+      const mult = t.e>=2 ? 1 : (t.igLv>=9 ? 0.75 : 0.5);
+      if(t.e>=6){
+        dealDamage(t, tgt, live.atk*mult*0.85);
+        dealDamage(t, tgt, live.atk*mult*0.15, {trueDmg:true});
+        if(tgt.catMark) tgt.catMark.stacks++;
+      }else{
+        dealDamage(t, tgt, live.atk*mult);
+      }
+      BTL.vfx.push({tp:'beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,col:'#f472b6',t:0.18,maxT:0.18});
+    }else{
+      // All other V1 units
+      const isAoe = ['shotgun','magician','hq','cyborg','king','rose'].includes(t.uid);
+      if(isAoe){
+        for(const e of BTL.enemies){
+          if(Math.hypot(e.x-tgt.x,e.y-tgt.y)<=50) dealDamage(t, e, live.atk);
+        }
+        BTL.vfx.push({tp:'ring',x:tgt.x,y:tgt.y,r:46,col:UNIT_MAP[t.uid].col,t:0.22,maxT:0.22});
+      }else{
+        dealDamage(t, tgt, live.atk);
+        BTL.vfx.push({tp:'beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,col:UNIT_MAP[t.uid].col,t:0.16,maxT:0.16});
+      }
+    }
+  }
+
+  // Update VFX
+  for(let i=BTL.vfx.length-1;i>=0;i--){BTL.vfx[i].t-=dt;if(BTL.vfx[i].t<=0) BTL.vfx.splice(i,1);}
+
+  // Wave Clear Check
+  if(BTL.spawnQ.length===0 && BTL.enemies.length===0){
+    if(!BTL.waveCleared){
+      BTL.waveCleared = true;
+      BTL.waveDelay = 2.2;
+      // Wave cash + Farmer income
+      let waveCash = 40 + BTL.wave*12;
+      for(const f of BTL.towers){if(f.uid==='farmer') waveCash += f.lobbyBase.inc;}
+      BTL.cash += waveCash;
+      if(BTL.wave >= BTL.maxWaves){endBattle(true);return;}
+      if(BTL.cfg.mode==='dungeon' && BTL.wave%3===0){openDungeonChoice();}
+    }else{
+      BTL.waveDelay -= dt;
+      if(BTL.waveDelay<=0) spawnWave(BTL.wave+1);
+    }
+  }
+}
+
+function fireSniper(t, tgt, live, angleOff){
+  dealDamage(t, tgt, live.atk, {pen:100});
+  BTL.vfx.push({tp:'beam',x1:t.x,y1:t.y,x2:tgt.x,y2:tgt.y,col:angleOff===0?'#ef4444':'#fbbf24',t:0.2,maxT:0.2});
+  if(t.igLv>=8){
+    const cap = t.e>=2?5:3;
+    if(tgt.dots.filter(d=>d.tp==='snp_bleed').length<cap){
+      tgt.dots.push({tp:'snp_bleed',tid:t.id,dps:live.atk*(t.e>=2?1/6:1/10),t:3,tick:1,noCrit:true});
+    }
+  }
+  let ric = (t.igLv>=8?2:t.igLv>=5?1:0) + (t.e>=1?1:0);
+  let prev = tgt;
+  const hitSet = new Set([tgt.id]);
+  while(ric>0){
+    ric--;
+    let nxt = null, bd = 140;
+    for(const e of BTL.enemies){
+      if(hitSet.has(e.id)) continue;
+      const d = Math.hypot(e.x-prev.x,e.y-prev.y);
+      if(d<bd){bd=d;nxt=e;}
+    }
+    if(!nxt) break;
+    hitSet.add(nxt.id);
+    dealDamage(t, nxt, live.atk*0.75, {pen:100});
+    BTL.vfx.push({tp:'beam',x1:prev.x,y1:prev.y,x2:nxt.x,y2:nxt.y,col:'#f59e0b',t:0.2,maxT:0.2});
+    prev = nxt;
+  }
+}
+
+function rocketImpact(t, x, y, dmg, rad, leaveFire, isMini=false){
+  for(const e of BTL.enemies){
+    if(e.air && t.igLv<4) continue;
+    if(Math.hypot(e.x-x,e.y-y)<=rad) dealDamage(t, e, dmg, {isFire:true});
+  }
+  BTL.vfx.push({tp:'ring',x,y,r:rad,col:'#f97316',t:0.3,maxT:0.3});
+  if(leaveFire){
+    const pr = (t.igLv>=3?7:5)*BTL.pxUnit*(isMini?0.5:1);
+    const dur = isMini ? 2 : (t.igLv>=3?4:3);
+    BTL.puddles.push({tid:t.id,x,y,r:pr,dps:dmg*(isMini?1/15:1/5),t:dur,tick:0.6});
+  }
+}
+
+function pickTarget(t, rngPx){
+  const canAir = ['sniper','airforce','rifle','hunter'].includes(t.uid) || (t.uid==='rocket'&&t.igLv>=4);
+  const cands = BTL.enemies.filter(e=>(!e.air||canAir) && Math.hypot(e.x-t.x,e.y-t.y)<=rngPx);
+  if(cands.length===0) return null;
+  if(t.prio===1) cands.sort((a,b)=>b.hp-a.hp);
+  else if(t.prio===2) cands.sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));
+  else cands.sort((a,b)=>b.prog-a.prog);
+  return cands[0];
+}
+
+function openDungeonChoice(){
+  BTL.paused = true;
+  updateBattleHud();
+  openModal('🏰 地下城抉擇卡',`
+    <p>選擇一張強化卡繼續前進：</p>
+    <div class="grid-3">
+      <button type="button" class="item-card" data-act="dng-card" data-c="atk"><b>⚔️ 戰爭卡</b><span class="txt-mut">全體友軍 ATK +20%</span></button>
+      <button type="button" class="item-card" data-act="dng-card" data-c="spa"><b>⚡ 疾風卡</b><span class="txt-mut">全體友軍 SPA -12%</span></button>
+      <button type="button" class="item-card" data-act="dng-card" data-c="cash"><b>💰 奇遇補給</b><span class="txt-mut">立即獲得 $500 戰場現金</span></button>
+    </div>`);
+}
+
+function endBattle(win){
+  BTL.over = true;
+  if(!win) document.getElementById('hudBackBtn').style.display='none';
+  let rewHtml = '';
+  if(win || BTL.cfg.mode==='endless' || BTL.cfg.mode==='dungeon'){
+    const w = BTL.wave;
+    const gems = win ? (30 + BTL.cfg.lv*10) : w*4;
+    const gold = win ? (120 + BTL.cfg.lv*40) : w*20;
+    const xp = win ? (150 + BTL.cfg.lv*60) : w*25;
+    S.gems += gems; S.gold += gold; S.xp += xp;
+    rewHtml = `💎 +${gems} · 💰 +${gold} · ✨ +${xp} XP`;
+    if(BTL.cfg.mode==='stone' && win && BTL.cfg.st){S.stones[BTL.cfg.st]=(S.stones[BTL.cfg.st]||0)+2;rewHtml+=` · ${BTL.cfg.st}×2`;}
+    if(BTL.cfg.mode==='dungeon'){const dc=w*15;S.dcoin+=dc;S.boxes.common++;rewHtml+=` · 🪙+${dc} · 普通箱×1`;}
+    saveNow();
+  }
+  document.getElementById('endCard').innerHTML = `
+    <div style="font-size:34px;">${win?'🏆':'💀'}</div>
+    <h2 style="margin:6px 0;color:${win?'var(--gold)':'var(--red)'}">${win?'戰鬥勝利！':'基地陷落'}</h2>
+    <div class="txt-mut" style="font-size:13px;">到達波數: ${BTL.wave} · 擊殺數: ${BTL.kills} · 總傷害: ${Math.round(BTL.totalDmg)}</div>
+    ${rewHtml?`<div class="badge txt-em mt10" style="padding:6px 12px;">${rewHtml}</div>`:''}
+    <div class="row mt10" style="justify-content:center;">
+      <button type="button" class="btn-gold" data-act="btl-retry">↺ 重新挑戰</button>
+      <button type="button" class="btn-cyan" data-act="btl-exit">◀ 退出返回大廳</button>
+    </div>`;
+  document.getElementById('endOverlay').classList.add('open');
+}
+
+function drawBattle(){
+  if(!BTL) return;
+  const cv = document.getElementById('battleCanvas');
+  const ctx = cv.getContext('2d');
+  const W = BTL.wPx, H = BTL.hPx;
+  ctx.clearRect(0,0,W,H);
+
+  // Bright daytime tactical grass
+  ctx.fillStyle = '#cbe2bd';
+  ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = 'rgba(0,0,0,.05)';
+  ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Road
+  const pts = pathPts();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=34;
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=26;
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+
+  // Puddles
+  for(const p of BTL.puddles){
+    ctx.fillStyle='rgba(249,115,22,.32)';
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  }
+
+  // Partner tether lines
+  for(const t of BTL.towers){
+    if(t.uid==='catrare' && t.partnerId){
+      const h = BTL.towers.find(x=>x.id===t.partnerId);
+      if(h){
+        ctx.strokeStyle='rgba(244,114,182,.65)';ctx.lineWidth=2;ctx.setLineDash([5,4]);
+        ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(h.x,h.y);ctx.stroke();ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // Towers
+  for(const t of BTL.towers){
+    const u = UNIT_MAP[t.uid];
+    if(t.id===BTL.selTowerId){
+      const live = calcBattleLiveStats(t, BTL);
+      const rr = live.rng>=900?999:live.rng*BTL.pxUnit;
+      ctx.fillStyle='rgba(56,189,248,.14)';ctx.strokeStyle='#0284c7';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(t.x,t.y,Math.min(rr,W),0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
+    ctx.fillStyle='#0f172a';ctx.strokeStyle=RARITY[u.r].color;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(t.x,t.y,17,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.font='17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(u.ico,t.x,t.y+1);
+    if(t.uid==='rocket' && t.e>=4){
+      ctx.fillStyle='#1e293b';ctx.fillRect(t.x-15,t.y-25,30,4);
+      ctx.fillStyle=t.rage?'#f43f5e':'#fbbf24';ctx.fillRect(t.x-15,t.y-25,30*(t.energy/100),4);
+    }
+  }
+
+  // Placement preview
+  if(BTL.selTeamIdx>=0 && S.team[BTL.selTeamIdx]){
+    const uid = S.team[BTL.selTeamIdx];
+    const st = calcLobbyBaseStats(uid, 1);
+    const rr = st.rng>=900?180:st.rng*BTL.pxUnit;
+    ctx.fillStyle='rgba(16,185,129,.18)';ctx.strokeStyle='#059669';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(BTL.hoverX,BTL.hoverY,rr,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.font='18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(UNIT_MAP[uid].ico,BTL.hoverX,BTL.hoverY);
+  }
+
+  // Enemies
+  for(const e of BTL.enemies){
+    ctx.fillStyle=e.col;ctx.strokeStyle='#0f172a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // HP bar
+    const bw = e.r*2.4;
+    ctx.fillStyle='#0f172a';ctx.fillRect(e.x-bw/2,e.y-e.r-8,bw,4);
+    ctx.fillStyle='#ef4444';ctx.fillRect(e.x-bw/2,e.y-e.r-8,bw*Math.max(0,e.hp/e.maxHp),4);
+    // Status icons
+    let tags = '';
+    if(e.bounty) tags+='🎯';
+    if(e.catMark) tags+='🐱';
+    if(e.vuln>0) tags+='💢';
+    if(e.dots.some(d=>d.isFire)) tags+='🔥';
+    if(e.dots.some(d=>!d.isFire)) tags+='🩸';
+    if(e.silenced) tags+='🔇';
+    if(tags){ctx.font='11px sans-serif';ctx.fillText(tags,e.x,e.y-e.r-15);}
+  }
+
+  // VFX
+  for(const v of BTL.vfx){
+    const a = Math.max(0, v.t/v.maxT);
+    ctx.globalAlpha = a;
+    if(v.tp==='beam'){
+      ctx.strokeStyle=v.col;ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(v.x1,v.y1);ctx.lineTo(v.x2,v.y2);ctx.stroke();
+    }else if(v.tp==='ring'){
+      ctx.strokeStyle=v.col;ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(v.x,v.y,v.r*(1.1-a*0.3),0,Math.PI*2);ctx.stroke();
+    }else if(v.tp==='fan'){
+      ctx.fillStyle=v.col;ctx.globalAlpha=a*0.35;
+      ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.arc(v.x,v.y,v.r,v.a-v.half,v.a+v.half);ctx.closePath();ctx.fill();
+    }else if(v.tp==='txt'){
+      ctx.fillStyle=v.col;ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText(v.txt,v.x,v.y-(1-a)*18);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+let hudAcc = 0;
+function battleLoop(now){
+  if(!BTL) return;
+  const rawDt = Math.min(0.05, (now - lastFrameT)/1000);
+  lastFrameT = now;
+  const steps = BTL.speed;
+  for(let i=0;i<steps;i++) stepBattle(rawDt);
+  drawBattle();
+  hudAcc += rawDt;
+  if(hudAcc>=0.2){hudAcc=0;updateBattleHud();}
+  btlRaf = requestAnimationFrame(battleLoop);
+}
+
+/* ==================== 7. ACTIONS & LONG-PRESS ==================== */
+function doTraitRoll(silent=false){
+  const u = UNIT_MAP[UI.selUnit], sv = S.owned[u.id];
+  if(!sv){toast('尚未擁有此角色');return false;}
+  if(S.trainStone<1){toast('訓練石不足！');return false;}
+  S.trainStone--;
+  const tr = rPick(TRAITS,'w');
+  sv.trait = tr.id;
+  saveNow(); renderUnitTab();
+  if(!silent) toast(`洗出詞條：${tr.name} (${tr.desc})`);
+  return true;
+}
+function doRefRoll(silent=false){
+  const u = UNIT_MAP[UI.selUnit], sv = S.owned[u.id];
+  if(!sv){toast('尚未擁有此角色');return false;}
+  if(S.refStone<1){toast('洗練石不足！');return false;}
+  S.refStone--;
+  sv.ref.atk = rollRefStat(false);
+  sv.ref.spa = rollRefStat(true);
+  sv.ref.rng = rollRefStat(false);
+  saveNow(); renderUnitTab();
+  if(!silent) toast(`洗練結果：ATK ${sv.ref.atk.g} / SPA ${sv.ref.spa.g} / RNG ${sv.ref.rng.g}`);
+  return true;
+}
+
+/* Long-Press Auto-Reroll (never calls preventDefault) */
+let holdTimer=null, holdInt=null, longPressTriggered=false;
+function clearHold(){
+  if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}
+  if(holdInt){clearInterval(holdInt);holdInt=null;}
+}
+document.addEventListener('pointerdown', e=>{
+  const btn = e.target.closest('[data-hold]');
+  if(!btn || btn.disabled) return;
+  clearHold();
+  longPressTriggered = false;
+  const kind = btn.dataset.hold;
+  holdTimer = setTimeout(()=>{
+    longPressTriggered = true;
+    holdInt = setInterval(()=>{
+      if(kind==='trait'){
+        if(!doTraitRoll(true)){clearHold();return;}
+        const cur = S.owned[UI.selUnit]?.trait;
+        if(S.prefs.traitTarget && cur===S.prefs.traitTarget){clearHold();toast(`🎯 已抽中目標詞條 ${TRAIT_MAP[cur].name}！`);}
+      }else if(kind==='ref'){
+        if(!doRefRoll(true)){clearHold();return;}
+        const r = S.owned[UI.selUnit]?.ref;
+        if(r && ['S','SS','SSS','Z'].includes(r.atk.g) && ['S','SS','SSS','Z'].includes(r.spa.g)){clearHold();toast('✨ 已洗出高評級詞條！');}
+      }
+    }, 110);
+  }, 380);
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>document.addEventListener(ev, clearHold));
+
+/* Global Click Delegator */
+document.addEventListener('click', e=>{
+  try{
+    if(e.target.id==='modalBackdrop'){closeModal();return;}
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    if(btn.dataset.hold && longPressTriggered){longPressTriggered=false;return;}
+    const act = btn.dataset.act;
+
+    if(act==='close-modal'){closeModal();return;}
+    if(act==='enter-lobby'){
+      document.getElementById('screenTitle').classList.remove('active');
+      document.getElementById('screenLobby').classList.add('active');
+      renderLobby(); return;
+    }
+    if(act==='switch-tab'){UI.tab=btn.dataset.tab;renderLobby();return;}
+    if(act==='sel-unit'){UI.selUnit=btn.dataset.uid;UI.igLv=1;renderUnitTab();return;}
+    if(act==='toggle-owned'){S.prefs.filterOwned=!S.prefs.filterOwned;saveNow();renderUnitTab();return;}
+    if(act==='sel-e'){UI.selE=Number(btn.dataset.e);renderUnitTab();return;}
+    if(act==='sel-iglv'){UI.igLv=Number(btn.dataset.lv);renderUnitTab();return;}
+    if(act==='toggle-drawer'){UI.drawerOpen=!UI.drawerOpen;renderUnitTab();return;}
+    if(act==='roll-trait'){doTraitRoll(false);return;}
+    if(act==='roll-ref'){doRefRoll(false);return;}
+    if(act==='perf-ref'){
+      const sv = S.owned[UI.selUnit];
+      if(!sv) return;
+      if(S.perfStone<1){toast('完美洗練石不足！');return;}
+      S.perfStone--;
+      const k = btn.dataset.k;
+      sv.ref[k] = rollRefStat(k==='spa', true);
+      saveNow(); renderUnitTab(); toast(`完美洗練成功！${k.toUpperCase()} 達 Z 級！`); return;
+    }
+    if(act==='break-e'){
+      const u = UNIT_MAP[UI.selUnit], sv = S.owned[u.id];
+      if(!sv || sv.e>=6) return;
+      const ch = S.crystals[u.r]||0, sh = S.shards[u.id]||0;
+      if(ch<1 || sh<1){toast(`材料不足：需 ${RARITY[u.r].crys} 1 個與 ${u.name}碎片 1 個`);return;}
+      S.crystals[u.r]--; S.shards[u.id]--; sv.e++;
+      saveNow(); renderLobby(); toast(`🔮 ${u.name} 突破至 E${sv.e}！`); return;
+    }
+    if(act==='level-up'){
+      const u = UNIT_MAP[UI.selUnit], sv = S.owned[u.id];
+      if(!sv || sv.lv>=20) return;
+      const req = LV_REQ[sv.lv+1];
+      if(S.xp<req.xp){toast(`XP 不足！需要 ${req.xp}`);return;}
+      if(req.mat && (S.mats[u.mat]||0)<req.mat){toast(`${u.mat} 不足！需要 ${req.mat}`);return;}
+      if(req.st && (S.stones[req.st]||0)<req.sc){toast(`${req.st} 不足！需要 ${req.sc}`);return;}
+      S.xp-=req.xp;
+      if(req.mat) S.mats[u.mat]-=req.mat;
+      if(req.st) S.stones[req.st]-=req.sc;
+      sv.lv++;
+      saveNow(); renderLobby(); toast(`⬆️ ${u.name} 升至 Lv.${sv.lv}！`); return;
+    }
+    if(act==='toggle-team'){
+      const uid = UI.selUnit;
+      const idx = S.team.indexOf(uid);
+      if(idx>=0){S.team[idx]=null;toast('已移出隊伍');}
+      else{
+        const empty = S.team.indexOf(null);
+        if(empty<0){toast('隊伍已滿(6/6)，請先點擊右側欄位替換');return;}
+        S.team[empty]=uid; toast(`已加入隊伍欄位 ${empty+1}`);
+      }
+      saveNow(); renderLobby(); return;
+    }
+    if(act==='open-slot'){
+      const idx = Number(btn.dataset.idx);
+      const cur = S.team[idx];
+      const ownedIds = Object.keys(S.owned);
+      openModal(`隊伍欄位 ${idx+1} 配置`,`
+        <div class="grid-2">${ownedIds.map(uid=>{
+          const u = UNIT_MAP[uid], sv = S.owned[uid];
+          return `<button type="button" class="u-row" data-act="assign-slot" data-idx="${idx}" data-uid="${uid}">
+            <span style="font-size:20px;">${u.ico}</span>
+            <div class="u-meta"><b>${u.name}</b><div class="txt-mut" style="font-size:11px;">Lv.${sv.lv} · E${sv.e}</div></div>
+          </button>`;
+        }).join('')}</div>
+        ${cur?`<button type="button" class="btn-red w100 mt10" data-act="assign-slot" data-idx="${idx}" data-uid="">清空此欄位</button>`:''}
+      `); return;
+    }
+    if(act==='assign-slot'){
+      const idx = Number(btn.dataset.idx), uid = btn.dataset.uid || null;
+      if(uid){
+        const old = S.team.indexOf(uid);
+        if(old>=0) S.team[old] = S.team[idx];
+      }
+      S.team[idx] = uid;
+      saveNow(); closeModal(); renderLobby(); return;
+    }
+    if(act==='open-equip-modal'){
+      const slot = btn.dataset.slot, uid = UI.selUnit, sv = S.owned[uid];
+      if(!sv) return;
+      if(slot==='wpn'){
+        const list = S.weapons.map(w=>`<button type="button" class="item-card w100" data-act="do-equip" data-slot="wpn" data-id="${w.id}">
+          <div class="between"><b>${w.ico} ${w.name}</b><span class="badge">品質 ${w.q}%</span></div>
+          <div style="font-size:11px;color:var(--mut);">${w.attrs.map(a=>`${a.l}+${a.val}%`).join(' · ')}</div>
+        </button>`).join('') || '<div class="txt-mut">背包沒有武器</div>';
+        openModal('裝備武器', `${sv.wpn?'<button type="button" class="btn-red w100" style="margin-bottom:8px;" data-act="do-equip" data-slot="wpn" data-id="">卸下目前武器</button>':''}<div class="col2-stack">${list}</div>`);
+      }else{
+        const list = S.equips.filter(x=>x.slot===slot).map(eq=>`<button type="button" class="item-card w100" data-act="do-equip" data-slot="${slot}" data-id="${eq.id}">
+          <div class="between"><b>${eq.ico} ${eq.setName}·${eq.slotName} Lv.${eq.lv}</b><span class="badge">品質 ${eq.q}%</span></div>
+          <div style="font-size:11px;color:var(--mut);">${eq.attrs.map(a=>`${a.l}+${a.val}%`).join(' · ')}</div>
+        </button>`).join('') || '<div class="txt-mut">背包沒有此部位裝備</div>';
+        openModal('裝備防具', `${sv.eq[slot]?`<button type="button" class="btn-red w100" style="margin-bottom:8px;" data-act="do-equip" data-slot="${slot}" data-id="">卸下目前裝備</button>`:''}<div class="col2-stack">${list}</div>`);
+      }
+      return;
+    }
+    if(act==='do-equip'){
+      const slot = btn.dataset.slot, id = btn.dataset.id || null, uid = UI.selUnit, sv = S.owned[uid];
+      if(slot==='wpn'){
+        if(sv.wpn){const old=S.weapons.find(x=>x.id===sv.wpn);if(old) old.eqBy=null;}
+        if(id){
+          const nw=S.weapons.find(x=>x.id===id);
+          if(nw){if(nw.eqBy && S.owned[nw.eqBy]) S.owned[nw.eqBy].wpn=null; nw.eqBy=uid;}
+        }
+        sv.wpn = id;
+      }else{
+        if(sv.eq[slot]){const old=S.equips.find(x=>x.id===sv.eq[slot]);if(old) old.eqBy=null;}
+        if(id){
+          const ne=S.equips.find(x=>x.id===id);
+          if(ne){if(ne.eqBy && S.owned[ne.eqBy]) S.owned[ne.eqBy].eq[slot]=null; ne.eqBy=uid;}
+        }
+        sv.eq[slot] = id;
+      }
+      saveNow(); closeModal(); renderUnitTab(); return;
+    }
+    if(act==='open-stat-detail'){
+      const st = calcLobbyBaseStats(UI.selUnit, UI.igLv);
+      openModal(`${UNIT_MAP[UI.selUnit].name} 面板加成來源`, `
+        <div class="drawer-box">
+          <b>【大廳養成內化基礎來源】</b><br>${st.src.join('<br>')||'預設 Lv.1 數值'}
+        </div>
+        <div class="mt10" style="font-size:12px;">ATK: <b>${st.atk}</b> · SPA: <b>${st.spa}s</b> · RNG: <b>${st.rng>=900?'∞':st.rng}</b> · 暴率: <b>${st.cc}%</b> · 暴傷: <b>${st.cd}%</b> · 破甲: <b>${st.pen}%</b> · DoT: <b>+${st.dot}%</b></div>
+      `); return;
+    }
+    if(act==='open-trait-rates'){
+      openModal('🎲 詞條機率表 (總權重 133.20)', TRAITS.map(t=>`<div class="between" style="padding:3px 0;border-bottom:1px solid var(--bd);"><b style="color:${t.c}">${t.name}</b><span class="txt-mut">${t.desc}</span><span>${(t.w/133.2*100).toFixed(2)}%</span></div>`).join('')); return;
+    }
+    if(act==='open-ref-rates'){
+      openModal('✨ 洗練評級機率表', REF_GRADES.map(g=>`<div class="between" style="padding:4px 0;border-bottom:1px solid var(--bd);"><b style="color:${g.c}">${g.g} 級</b><span>${g.min}% ~ ${g.max}%</span><span>${g.w}%</span></div>`).join('')); return;
+    }
+    if(act==='open-trait-target'){
+      openModal('設定長按自動停止目標詞條', `<div class="row"><button type="button" class="btn-sm btn-red" data-act="set-trait-target" data-id="">無目標</button>${TRAITS.map(t=>`<button type="button" class="btn-sm" style="color:${t.c}" data-act="set-trait-target" data-id="${t.id}">${t.name}</button>`).join('')}</div>`); return;
+    }
+    if(act==='set-trait-target'){S.prefs.traitTarget=btn.dataset.id||null;saveNow();closeModal();renderUnitTab();return;}
+
+    /* GACHA & BOXES */
+    if(act==='gacha-unit'){
+      const n = Number(btn.dataset.n), cost = n===10?900:100;
+      if(S.gems<cost){toast('鑽石不足！');return;}
+      S.gems -= cost;
+      const pool = [{r:'common',w:52},{r:'rare',w:28},{r:'sr',w:12},{r:'epic',w:6},{r:'leg',w:2}];
+      const res = [];
+      for(let i=0;i<n;i++){
+        const rk = rPick(pool,'w').r;
+        const cands = UNITS.filter(x=>x.r===rk);
+        const u = cands[Math.floor(Math.random()*cands.length)];
+        let dup = false;
+        if(S.owned[u.id]){dup=true;S.shards[u.id]=(S.shards[u.id]||0)+1;}
+        else S.owned[u.id] = makeUnitSave(1,0);
+        res.push({u,dup});
+      }
+      saveNow(); renderLobby();
+      openModal(`🎰 招募結果 (${n}連)`, `<div class="grid-2">${res.map(r=>`<div class="item-card" style="border-color:${RARITY[r.u.r].color}"><b>${r.u.ico} ${r.u.name}</b><span style="font-size:11px;color:${r.dup?'var(--gold)':'var(--em)'}">${r.dup?'重複 → 碎片×1':'✨ 新角色獲得！'}</span></div>`).join('')}</div>`);
+      return;
+    }
+    if(act==='gacha-wpn'){
+      if(S.gold<300){toast('金幣不足！');return;}
+      S.gold-=300;
+      const isEx = Math.random()<0.25;
+      const arr = isEx ? EXCL_WEAPONS : GENERIC_WEAPONS;
+      const w = makeWeapon(arr[Math.floor(Math.random()*arr.length)], isEx);
+      S.weapons.push(w); saveNow(); renderLobby();
+      toast(`獲得武器：${w.ico} ${w.name} (品質 ${w.q}%)`); return;
+    }
+    if(act==='gacha-eq'){
+      if(S.gold<250){toast('金幣不足！');return;}
+      S.gold-=250;
+      const eq = makeEquip(EQ_SETS[Math.floor(Math.random()*EQ_SETS.length)], EQ_SLOTS[Math.floor(Math.random()*EQ_SLOTS.length)]);
+      S.equips.push(eq); saveNow(); renderLobby();
+      toast(`獲得裝備：${eq.ico} ${eq.setName}·${eq.slotName} (品質 ${eq.q}%)`); return;
+    }
+    if(act==='buy-box'){
+      const rk = btn.dataset.rk;
+      if(S.dcoin<50){toast('地下幣不足！');return;}
+      S.dcoin-=50; S.boxes[rk]=(S.boxes[rk]||0)+1;
+      saveNow(); renderLobby(); toast(`已購買 ${RARITY[rk].box} ×1`); return;
+    }
+    if(act==='open-box'){
+      const rk = btn.dataset.rk, n = Number(btn.dataset.n);
+      const have = S.boxes[rk]||0;
+      if(have<n){toast(`${RARITY[rk].box} 數量不足！`);return;}
+      S.boxes[rk]-=n;
+      const drops = [];
+      for(let i=0;i<n;i++){
+        S.boxPity[rk] = (S.boxPity[rk]||0)+1;
+        const r = Math.random()*100;
+        if(r < 0.001){S.stones['黑石']++;drops.push('⚫ 黑石 ×1 (0.001%奇蹟!)');}
+        else if(r < 1.0 || S.boxPity[rk]>=100){S.boxPity[rk]=0;S.crystals[rk]++;drops.push(`💎 ${RARITY[rk].crys} ×1`);}
+        else if(r < 45){S.xp+=150;drops.push('✨ XP +150');}
+        else if(r < 75){S.gold+=180;drops.push('💰 金幣 +180');}
+        else{S.refStone++;drops.push('✨ 洗練石 ×1');}
+      }
+      saveNow(); renderLobby();
+      openModal(`🎁 開啟 ${RARITY[rk].box} ×${n}`, `<div class="col2-stack">${drops.map(d=>`<div class="badge" style="padding:6px 10px;">${d}</div>`).join('')}</div>`);
+      return;
+    }
+
+    /* ITEMS */
+    if(act==='item-sub'){UI.itemSub=btn.dataset.sub;renderItemsTab();return;}
+    if(act==='reroll-item'){
+      if(S.refStone<1){toast('洗練石不足！');return;}
+      const tp = btn.dataset.tp, id = btn.dataset.id, ai = Number(btn.dataset.ai);
+      const obj = (tp==='w'?S.weapons:S.equips).find(x=>x.id===id);
+      if(!obj) return;
+      S.refStone--;
+      const before = obj.attrs.map(a=>`${a.l}+${a.val}%`).join(' · ');
+      obj.attrs.forEach((a,i)=>{if(ai<0 || ai===i) a.val = +(a.min+Math.random()*(a.max-a.min)).toFixed(1);});
+      obj.q = Math.round(obj.attrs.reduce((s,a)=>s+(a.val-a.min)/Math.max(1,a.max-a.min),0)/obj.attrs.length*100);
+      const after = obj.attrs.map(a=>`${a.l}+${a.val}%`).join(' · ');
+      saveNow(); renderItemsTab();
+      openModal('✨ 洗練結果', `<div><b>洗練前：</b>${before}</div><div class="mt6 txt-em"><b>洗練後：</b>${after} (品質 ${obj.q}%)</div>`);
+      return;
+    }
+    if(act==='upg-eq'){
+      const eq = S.equips.find(x=>x.id===btn.dataset.id);
+      if(!eq || eq.lv>=15) return;
+      const cost = eq.lv*120;
+      if(S.gold<cost){toast('金幣不足！');return;}
+      S.gold-=cost; eq.lv++;
+      saveNow(); renderLobby(); toast(`${eq.setName}·${eq.slotName} 強化至 Lv.${eq.lv}`); return;
+    }
+
+    /* STAGES */
+    if(act==='stage-sub'){UI.stageSub=btn.dataset.sub;renderStagesTab();return;}
+    if(act==='sel-world'){UI.worldIdx=Number(btn.dataset.i);renderStagesTab();return;}
+    if(act==='sel-diff'){UI.diff=btn.dataset.d;renderStagesTab();return;}
+    if(act==='start-battle'){
+      startBattle({mode:btn.dataset.mode,w:Number(btn.dataset.w||0),lv:Number(btn.dataset.lv||1),diff:btn.dataset.diff||'easy',st:btn.dataset.st||null});
+      return;
+    }
+
+    /* CODES / RATES / TEST / RESET */
+    if(act==='open-code'){
+      openModal('🔑 輸入兌換代碼', `
+        <input id="codeInp" class="inp" placeholder="輸入代碼 (如 Cooker, ALLSTAR, FARMER, RAREONES, BOXGIFT)">
+        <button type="button" class="btn-gold w100 mt10" data-act="redeem-code">確認兌換</button>
+      `); return;
+    }
+    if(act==='redeem-code'){
+      const inp = document.getElementById('codeInp');
+      const code = (inp?inp.value:'').trim();
+      if(!code){toast('請輸入代碼');return;}
+      if(code==='Cooker'){
+        UNITS.forEach(u=>{if(!S.owned[u.id]) S.owned[u.id]=makeUnitSave(1,0); S.shards[u.id]=(S.shards[u.id]||0)+10;});
+        S.gems+=99999;S.gold+=99999;S.dcoin+=5000;S.xp+=500000;S.trainStone+=200;S.refStone+=200;S.perfStone+=50;
+        MAT_LIST.forEach(m=>S.mats[m]=(S.mats[m]||0)+50);
+        STONE_LIST.forEach(m=>S.stones[m]=(S.stones[m]||0)+30);
+        Object.keys(RARITY).forEach(k=>{S.crystals[k]=(S.crystals[k]||0)+20;S.boxes[k]=(S.boxes[k]||0)+20;});
+        if(S.weapons.length<12){
+          GENERIC_WEAPONS.forEach(w=>S.weapons.push(makeWeapon(w,false)));
+          EXCL_WEAPONS.forEach(w=>S.weapons.push(makeWeapon(w,true)));
+        }
+        if(S.equips.length<8){
+          for(let i=0;i<8;i++) S.equips.push(makeEquip(EQ_SETS[i%EQ_SETS.length],EQ_SLOTS[i%4]));
+        }
+        S.testMode = true;
+        saveNow(); closeModal(); renderLobby(); toast('🧪 Cooker 代碼已啟用！全角色、全武器與測試模式已解鎖！'); return;
+      }
+      if(S.codes[code]){toast('此代碼已兌換過！');return;}
+      if(code==='ALLSTAR'){S.gems+=1500;S.trainStone+=15;S.refStone+=15;}
+      else if(code==='FARMER'){if(!S.owned.farmer) S.owned.farmer=makeUnitSave(1,0); S.gold+=3000;}
+      else if(code==='RAREONES'){S.gems+=800;S.xp+=2000;}
+      else if(code==='BOXGIFT'){Object.keys(RARITY).forEach(k=>S.boxes[k]=(S.boxes[k]||0)+5);}
+      else{toast('無效的代碼！');return;}
+      S.codes[code]=true; saveNow(); closeModal(); renderLobby(); toast(`✅ 代碼 ${code} 兌換成功！`); return;
+    }
+    if(act==='open-rates'){
+      openModal('📊 遊戲機率總覽', `
+        <div class="drawer-box">
+          <b>角色招募機率：</b>普通 52% · 稀有 28% · 超級稀有 12% · 史詩 6% · 傳奇 2%<br><br>
+          <b>地下城寶箱：</b>結晶 0.999% (100抽保底) · 黑石 0.001% · 其餘為XP/金幣/洗練石<br><br>
+          <b>洗練 Z 級：</b>0.5% (+23.1%~25%) · <b>詞條「王」：</b>0.05/133.20
+        </div>`); return;
+    }
+    if(act==='open-test'){
+      openModal('🧪 TEST 測試預設配置', `<div class="col2-stack">
+        <button type="button" data-act="test-preset" data-p="1">1. 全員 Lv.1 / E0</button>
+        <button type="button" data-act="test-preset" data-p="2">2. 普通3角 Lv.10 / E0 編隊</button>
+        <button type="button" data-act="test-preset" data-p="3">3. 普通3角 Lv.20 / E6 編隊</button>
+        <button type="button" data-act="test-preset" data-p="4">4. 稀有4角 + 獵人 Lv.10 / E0 編隊</button>
+        <button type="button" data-act="test-preset" data-p="5">5. 稀有4角 + 獵人 Lv.20 / E6 編隊</button>
+        <button type="button" class="btn-gold" data-act="test-preset" data-p="6">6. 全 18 角色 Lv.20 / E6</button>
+      </div>`); return;
+    }
+    if(act==='test-preset'){
+      const p = Number(btn.dataset.p);
+      const setU = (ids,lv,e)=>ids.forEach(id=>{if(!S.owned[id]) S.owned[id]=makeUnitSave(lv,e); S.owned[id].lv=lv; S.owned[id].e=e;});
+      if(p===1) setU(UNITS.map(u=>u.id),1,0);
+      else if(p===2){setU(['gunner','sniper','swordsman'],10,0);S.team=['gunner','sniper','swordsman',null,null,null];}
+      else if(p===3){setU(['gunner','sniper','swordsman'],20,6);S.team=['gunner','sniper','swordsman',null,null,null];}
+      else if(p===4){setU(['rocket','assassin','airforce','catrare','hunter'],10,0);S.team=['rocket','assassin','airforce','catrare','hunter',null];}
+      else if(p===5){setU(['rocket','assassin','airforce','catrare','hunter'],20,6);S.team=['rocket','assassin','airforce','catrare','hunter',null];}
+      else if(p===6){setU(UNITS.map(u=>u.id),20,6);}
+      saveNow(); closeModal(); renderLobby(); toast(`🧪 已套用測試預設 #${p}`); return;
+    }
+    if(act==='confirm-reset'){
+      openModal('⚠️ 重置存檔', `<p>確定要清除所有進度並恢復新手初始狀態（400💎、1000💰、槍手+劍手）嗎？</p><button type="button" class="btn-red w100 mt10" data-act="do-reset">確定重置</button>`); return;
+    }
+    if(act==='do-reset'){
+      lsDel(SAVE_KEY); S = defaultSave(); saveNow(); closeModal(); renderLobby(); toast('存檔已重置'); return;
+    }
+
+    /* BATTLE ACTIONS */
+    if(act==='btl-exit'){
+      if(btlRaf) cancelAnimationFrame(btlRaf);
+      BTL = null;
+      document.getElementById('endOverlay').classList.remove('open');
+      document.getElementById('screenBattle').classList.remove('active');
+      document.getElementById('screenLobby').classList.add('active');
+      renderLobby(); return;
+    }
+    if(act==='btl-retry'){if(BTL) startBattle(BTL.cfg); return;}
+    if(act==='btl-speed'){if(!BTL) return; BTL.speed = BTL.speed===1?2:BTL.speed===2?3:1; updateBattleHud(); return;}
+    if(act==='btl-pause'){if(!BTL) return; BTL.paused=!BTL.paused; updateBattleHud(); return;}
+    if(act==='btl-skip'){if(!BTL || BTL.over) return; if(BTL.wave<BTL.maxWaves) spawnWave(BTL.wave+1); return;}
+    if(act==='btl-sel-dock'){
+      if(!BTL) return;
+      const idx = Number(btn.dataset.idx);
+      BTL.selTeamIdx = (BTL.selTeamIdx===idx) ? -1 : idx;
+      BTL.selTowerId = null;
+      document.querySelectorAll('.dock-slot').forEach((el,i)=>el.classList.toggle('sel',i===BTL.selTeamIdx));
+      renderBattleInspector(); return;
+    }
+    if(act==='btl-upg'){
+      const t = BTL?.towers.find(x=>x.id===Number(btn.dataset.tid));
+      if(!t) return;
+      const u = UNIT_MAP[t.uid], nxt = u.lvs[t.igLv];
+      if(!nxt || BTL.cash<nxt.c) return;
+      if(!BTL.cheatInfCash) BTL.cash -= nxt.c;
+      t.spent += nxt.c; t.igLv++;
+      t.lobbyBase = calcLobbyBaseStats(t.uid, t.igLv);
+      renderBattleInspector(); updateBattleHud(); return;
+    }
+    if(act==='btl-sell'){
+      const idx = BTL?.towers.findIndex(x=>x.id===Number(btn.dataset.tid));
+      if(idx<0) return;
+      BTL.cash += Math.round(BTL.towers[idx].spent*0.65);
+      BTL.towers.splice(idx,1);
+      BTL.selTowerId = null;
+      renderBattleInspector(); updateBattleHud(); return;
+    }
+    if(act==='btl-prio'){
+      const t = BTL?.towers.find(x=>x.id===Number(btn.dataset.tid));
+      if(!t) return;
+      t.prio = (t.prio+1)%3; renderBattleInspector(); return;
+    }
+    if(act==='btl-toggle-detail'){if(!BTL) return; BTL.showStatDetail=!BTL.showStatDetail; renderBattleInspector(); return;}
+    if(act==='btl-airstrike'){triggerAirstrike(Number(btn.dataset.tid)); return;}
+    if(act==='btl-cheat-toggle'){
+      if(!BTL || !S.testMode) return;
+      BTL.cheatOpen = !BTL.cheatOpen;
+      document.getElementById('battleCheatPanel').classList.toggle('open', BTL.cheatOpen);
+      return;
+    }
+    if(act==='btl-cheat-add-cash'){
+      if(!BTL || !S.testMode) return;
+      const v = Number(btn.dataset.val)||0;
+      BTL.cash += v;
+      updateBattleHud(); renderBattleInspector();
+      toast(`🛠️ 已增加 $${v.toLocaleString()} 戰場金幣`); return;
+    }
+    if(act==='btl-cheat-custom-add'){
+      if(!BTL || !S.testMode) return;
+      const v = Math.max(0, Number(document.getElementById('cheatCashInput')?.value)||0);
+      BTL.cash += v;
+      updateBattleHud(); renderBattleInspector();
+      toast(`🛠️ 已增加 $${v.toLocaleString()} 戰場金幣`); return;
+    }
+    if(act==='btl-cheat-custom-set'){
+      if(!BTL || !S.testMode) return;
+      const v = Math.max(0, Number(document.getElementById('cheatCashInput')?.value)||0);
+      BTL.cash = v;
+      updateBattleHud(); renderBattleInspector();
+      toast(`🛠️ 戰場金幣已設為 $${v.toLocaleString()}`); return;
+    }
+    if(act==='btl-cheat-inf-cash'){
+      if(!BTL || !S.testMode) return;
+      BTL.cheatInfCash = !BTL.cheatInfCash;
+      if(BTL.cheatInfCash) BTL.cash = 999999999;
+      syncCheatButtons(); updateBattleHud(); renderBattleInspector();
+      toast(`🛠️ 無限金幣已${BTL.cheatInfCash?'開啟':'關閉'}`); return;
+    }
+    if(act==='btl-cheat-god'){
+      if(!BTL || !S.testMode) return;
+      BTL.cheatGod = !BTL.cheatGod;
+      if(BTL.cheatGod) BTL.hp = BTL.maxHp;
+      syncCheatButtons(); updateBattleHud();
+      toast(`🛠️ 基地無敵已${BTL.cheatGod?'開啟':'關閉'}`); return;
+    }
+    if(act==='btl-cheat-fill-cd'){
+      if(!BTL || !S.testMode) return;
+      BTL.towers.forEach(t=>{t.skillCd=0;t.energy=100;if(t.uid==='rocket'&&t.e>=4) t.rage=true;});
+      updateBattleHud(); renderBattleInspector();
+      toast('⚡ 已補滿全場能量並重置主動技 CD'); return;
+    }
+    if(act==='btl-cheat-next-wave'){
+      if(!BTL || !S.testMode || BTL.over) return;
+      if(BTL.wave<BTL.maxWaves){spawnWave(BTL.wave+1);toast(`⏩ 已跳至第 ${BTL.wave} 波`);}
+      return;
+    }
+    if(act==='btl-cheat-clear'){
+      if(!BTL || !S.testMode) return;
+      BTL.enemies = []; BTL.spawnQ = [];
+      toast('💥 已清空場上所有敵人'); return;
+    }
+    if(act==='dng-card'){
+      if(!BTL) return;
+      const c = btn.dataset.c;
+      if(c==='atk'){BTL.cardAtk+=20;toast('⚔️ 戰爭卡：全體友軍 ATK +20%！');}
+      else if(c==='spa'){BTL.cardSpa+=12;toast('⚡ 疾風卡：全體友軍 SPA -12%！');}
+      else if(c==='cash'){BTL.cash+=500;toast('💰 奇遇補給：獲得 $500 戰場現金！');}
+      BTL.paused = false;
+      closeModal();
+      updateBattleHud();
+      renderBattleInspector();
+      return;
+    }
+  }catch(err){
+    toast('操作錯誤: '+err.message);
+    console.error(err);
+  }
+});
+
+/* Canvas Pointer Placement & Selection */
+const bCanvas = document.getElementById('battleCanvas');
+bCanvas.addEventListener('pointermove', e=>{
+  if(!BTL) return;
+  const r = bCanvas.getBoundingClientRect();
+  BTL.hoverX = e.clientX - r.left;
+  BTL.hoverY = e.clientY - r.top;
+});
+bCanvas.addEventListener('pointerdown', e=>{
+  if(!BTL || BTL.over) return;
+  const r = bCanvas.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  BTL.hoverX = x; BTL.hoverY = y;
+
+  // Check if clicking an existing tower
+  const hit = BTL.towers.find(t=>Math.hypot(t.x-x,t.y-y)<=22);
+  if(hit && BTL.selTeamIdx<0){
+    BTL.selTowerId = hit.id;
+    renderBattleInspector();
+    return;
+  }
+  // Place new tower
+  if(BTL.selTeamIdx>=0){
+    const uid = S.team[BTL.selTeamIdx];
+    if(!uid) return;
+    const u = UNIT_MAP[uid], sv = S.owned[uid];
+    const cnt = BTL.towers.filter(t=>t.uid===uid).length;
+    if(cnt>=u.lim){toast(`${u.name} 已達放置上限 (${u.lim})`);return;}
+    const cost = u.lvs[0].c;
+    if(BTL.cash<cost){toast(`戰場現金不足 (需 $${cost})`);return;}
+    if(!BTL.cheatInfCash) BTL.cash -= cost;
+    const tw = {
+      id:++BTL.seq, uid, x, y, igLv:1, e:sv.e, spent:cost, prio:0, cd:0, ang:0, dmg:0,
+      lobbyBase:calcLobbyBaseStats(uid,1), stunT:0, skillCd:0,
+      afCycle:2, afAtkBuffT:0, afSpaCycle:5, afSpaBuffT:0,
+      energy:0, rage:false, sniperStack:0, sniperBuffT:0, swordRngStack:0, swordBuffT:0,
+      catCritStack:0, savedCatStacks:0, partnerId:null, burstQ:[], burstT:0
+    };
+    BTL.towers.push(tw);
+    BTL.selTeamIdx = -1;
+    BTL.selTowerId = tw.id;
+    document.querySelectorAll('.dock-slot').forEach(el=>el.classList.remove('sel'));
+    renderBattleInspector(); updateBattleHud();
+  }
+});
+
+window.addEventListener('keydown', e=>{if(e.key==='Escape') closeModal();});
+window.addEventListener('resize', resizeBattleCanvas);
+
+/* ==================== 8. TITLE RADAR & BOOT ==================== */
+function startTitleRadar(){
+  const cv = document.getElementById('titleRadar');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  let ang = 0;
+  function tick(){
+    if(!document.getElementById('screenTitle').classList.contains('active')) return;
+    const w = cv.width = window.innerWidth, h = cv.height = window.innerHeight;
+    const cx = w/2, cy = h/2, R = Math.min(w,h)*0.42;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(56,189,248,.14)'; ctx.lineWidth=1;
+    for(let i=1;i<=4;i++){ctx.beginPath();ctx.arc(cx,cy,R*i/4,0,Math.PI*2);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+    ang += 0.015;
+    ctx.fillStyle='rgba(56,189,248,.12)';
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,ang,ang+0.55);ctx.closePath();ctx.fill();
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+window.onload = function(){
+  const b = document.getElementById('bootBadge');
+  if(b){b.textContent='🟢 系統就緒 | v9';b.style.borderColor='#10b981';b.style.color='#34d399';}
+  startTitleRadar();
+};
+})();
+</script>
+</body>
+</html>
